@@ -6,7 +6,7 @@ Reusable AI agent skills built following the [Agent Skills specification](https:
 
 | Skill | Description | Path |
 |---|---|---|
-| *(pending PR)* | Architecture · Flow · Policy one-page HTML report generator with interactive right-click component commenting & agent feedback prompt export | `skills/arous-viz-arch/` |
+| `arous-viz-arch` | Separate architecture HTML reports with component review and editable decision boards with settled overrides, open proposals, custom conditions, and agent prompt export | [`skills/arous-viz-arch/`](skills/arous-viz-arch/SKILL.md) |
 
 ## Layout
 
@@ -21,3 +21,16 @@ arous-skills/
         ├── scripts/
         └── tests/
 ```
+
+## Checks
+
+With Node.js and Python Playwright Chromium installed:
+
+```sh
+/opt/homebrew/bin/python3 skills/arous-viz-arch/tests/test-feedback-ui.py /path/to/archify-report.html
+/opt/homebrew/bin/python3 skills/arous-viz-arch/tests/test-decision-board.py
+uvx --python 3.13 --from skillevaluator skillevaluator validate ./skills/arous-viz-arch --tiers 1
+uvx --python 3.13 --from skillevaluator skillevaluator harness-check ./skills/arous-viz-arch
+```
+
+Use `python3` instead of the Homebrew path on other platforms. Both browser tests use temporary files; neither modifies the source report.
