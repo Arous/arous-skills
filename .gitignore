@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+*.finalize*.json
+*.tmp
+dist/
+build/
+coverage/
