@@ -2,7 +2,7 @@
 
 ## DOM targeting
 
-The injector adds one marked payload before `</body>` and creates its controls at runtime. Running it twice replaces that payload byte-for-byte without duplicating styles, scripts, or buttons. Keep the start/end comments intact when editing the HTML.
+The injector adds one marked payload before the last genuine closing body tag and creates its controls at runtime. Its HTML-context scanner skips comments, raw-text/RCDATA blocks (including script escaped/double-escaped states), and quoted attributes. Only standalone marker comments outside those contexts identify an existing payload; literal body tags or markers inside report text remain untouched. Replacing that span preserves every original report byte outside it. Running twice is byte-idempotent without duplicate styles, scripts, or buttons.
 
 Targets are resolved in this priority order, so nested text does not hide a more precise component:
 
@@ -11,12 +11,15 @@ Targets are resolved in this priority order, so nested text does not hide a more
 | `[data-node-id]` | Node ID and `data-node-label`, SVG text, or accessible label |
 | `[data-edge-id]` | Edge ID, label, source and destination IDs |
 | `[data-step-id]`, `.step-item`, `.steps > li`, `.steps tr` | Explicit step ID or 1-based sibling position, text |
-| `table tr` | 1-based row index within its table, row excerpt |
+| `table td`, `table th` | `Table Cell` / `Table Header Cell`: 1-based row and colspan-aware column, cell text, and applicable column header for data cells |
+| `table tr` | `Table Row` fallback when the row itself is targeted outside its cells; 1-based row index and excerpt |
 | `img`, `figure` | Alt/caption and relative click coordinates `(x%, y%)` |
 | `.callout`, `.checklist li` | Text and semantic component kind |
 | `p`, `li` | Paragraph/list item excerpt |
 | `[data-block-type]` | Typed block fallback |
 | `section.panel[id]`, `.answer-panel` | Panel fallback |
+
+Cell rows are indexed across the table's `tr` elements. Columns count the spans of preceding cells in the same row. Data cells use the last header row from `thead`, or the first row containing `th`, and capture the header spanning that column (at most 40 characters). Cell selectors keep independently editable cells separate even within one row; `.steps tr` keeps its higher-priority `Step` semantics.
 
 Each comment captures `panelId`, `panelTitle`, `blockId`, `blockType`, `componentKind`, `componentLabel`, `excerpt` (at most 120 characters), and `cssPath`. Selectors stop at a unique escaped ID or use a structural `nth-of-type` path. Original location metadata is retained when a pin is edited. Missing panel/block metadata is explicitly marked; source authors should add stable IDs rather than infer precision from text alone.
 
@@ -51,7 +54,7 @@ Path: <location.pathname>
 **Component Type**
 > <componentKind>
 
-**Target / Node / Edge / Row / Coords**
+**Target / Node / Edge / Cell / Row / Coords**
 > <componentLabel>
 
 **Excerpt**

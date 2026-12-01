@@ -4,6 +4,91 @@ import * as fs from 'node:fs/promises';
 const marker = '<!-- arous-viz-arch:feedback-ui -->';
 const endMarker = '<!-- /arous-viz-arch:feedback-ui -->';
 
+function tagEnd(html, start) {
+  let quote = '';
+  for (let index = start; index < html.length; index++) {
+    const char = html[index];
+    if (quote) {
+      if (char === quote) quote = '';
+    } else if (char === '"' || char === "'") quote = char;
+    else if (char === '>') return index + 1;
+  }
+  return html.length;
+}
+
+function tagAt(html, start) {
+  let index = start + 1;
+  const closing = html[index] === '/';
+  if (closing) index++;
+  if (!/[a-z]/i.test(html[index] || '')) return null;
+  const nameStart = index;
+  while (index < html.length && !/[\t\n\f\r />]/.test(html[index])) index++;
+  return { name: html.slice(nameStart, index).toLowerCase(), closing, end: tagEnd(html, index) };
+}
+
+function rawTextEnd(html, start, name) {
+  let index = start;
+  let scriptState = 'data';
+  while (index < html.length) {
+    const nextTag = html.indexOf('<', index);
+    const escapeEnd = name === 'script' && scriptState !== 'data' ? html.indexOf('-->', index) : -1;
+    if (escapeEnd !== -1 && (nextTag === -1 || escapeEnd < nextTag)) {
+      scriptState = 'data';
+      index = escapeEnd + 3;
+      continue;
+    }
+    if (nextTag === -1) return html.length;
+    if (name === 'script' && html.startsWith('<!--', nextTag)) {
+      if (scriptState === 'data') scriptState = 'escaped';
+      index = nextTag + 4;
+      continue;
+    }
+    const closingPrefix = `</${name}`;
+    if (html.slice(nextTag, nextTag + closingPrefix.length).toLowerCase() === closingPrefix
+      && /[\t\n\f\r />]/.test(html[nextTag + closingPrefix.length] || '')) {
+      if (name === 'script' && scriptState === 'double-escaped') {
+        scriptState = 'escaped';
+        index = nextTag + closingPrefix.length;
+        continue;
+      }
+      return tagAt(html, nextTag).end;
+    }
+    if (name === 'script' && scriptState === 'escaped'
+      && /^<script(?=[\t\n\f\r />])/i.test(html.slice(nextTag, nextTag + 8))) {
+      scriptState = 'double-escaped';
+      index = nextTag + 7;
+    } else index = nextTag + 1;
+  }
+  return html.length;
+}
+
+function findClosingBodyIndex(html, markerComments) {
+  const rawElements = new Set(['script', 'style', 'textarea', 'title', 'xmp', 'iframe', 'noembed', 'noframes', 'noscript']);
+  let index = 0;
+  let closingBodyIndex = -1;
+  while ((index = html.indexOf('<', index)) !== -1) {
+    if (html.startsWith('<!--', index)) {
+      const normalEnd = html.indexOf('-->', index + 4);
+      const alternateEnd = html.indexOf('--!>', index + 4);
+      const commentClose = normalEnd === -1 ? alternateEnd : alternateEnd === -1 ? normalEnd : Math.min(normalEnd, alternateEnd);
+      const end = commentClose === -1 ? html.length : commentClose + (commentClose === alternateEnd ? 4 : 3);
+      const comment = html.slice(index, end);
+      if (comment === marker || comment === endMarker) markerComments.push({ comment, start: index, end });
+      index = end;
+      continue;
+    }
+    const tag = tagAt(html, index);
+    if (!tag) {
+      index = /[!?]/.test(html[index + 1] || '') ? tagEnd(html, index + 2) : index + 1;
+      continue;
+    }
+    if (tag.closing && tag.name === 'body' && /^<\/body\s*>$/i.test(html.slice(index, tag.end))) closingBodyIndex = index;
+    if (!tag.closing && tag.name === 'plaintext') break;
+    index = !tag.closing && rawElements.has(tag.name) ? rawTextEnd(html, tag.end, tag.name) : tag.end;
+  }
+  return closingBodyIndex;
+}
+
 function feedbackUI() {
   'use strict';
   if (document.querySelector('[data-arous-feedback-root]')) return;
@@ -65,7 +150,7 @@ function feedbackUI() {
     return parts.join(' > ');
   }
   function targetFor(element) {
-    for (const selector of ['[data-node-id], [data-edge-id]', '[data-step-id], .step-item, .steps > li, .steps tr', 'table tr', 'img', 'figure', '.callout', '.checklist li', 'p, li', '[data-block-type]', 'section.panel[id], .answer-panel']) {
+    for (const selector of ['[data-node-id], [data-edge-id]', '[data-step-id], .step-item, .steps > li, .steps tr', 'table td, table th', 'table tr', 'img', 'figure', '.callout', '.checklist li', 'p, li', '[data-block-type]', 'section.panel[id], .answer-panel']) {
       const target = element.closest(selector);
       if (target) return target;
     }
@@ -87,6 +172,32 @@ function feedbackUI() {
     } else if (target.matches('[data-step-id], .step-item, .steps > li, .steps tr')) {
       componentKind = 'Step';
       componentLabel = `${target.getAttribute('data-step-id') || `step ${Array.from(target.parentElement.children).indexOf(target) + 1}`}: ${clean(target.textContent)}`;
+    } else if (target.matches('td, th')) {
+      const row = target.closest('tr');
+      const table = target.closest('table');
+      const rows = Array.from(table?.querySelectorAll('tr') || []);
+      const rowIndex = rows.includes(row) ? rows.indexOf(row) + 1 : Array.from(row?.parentElement?.children || []).indexOf(row) + 1;
+      const cells = Array.from(row?.cells || []);
+      let colIndex = 1;
+      for (const cell of cells) {
+        if (cell === target) break;
+        colIndex += cell.colSpan || 1;
+      }
+      let header = '';
+      if (target.matches('td')) {
+        const headerRow = table?.tHead?.rows[table.tHead.rows.length - 1] || rows.find(item => item.querySelector('th'));
+        let column = 1;
+        for (const cell of Array.from(headerRow?.cells || [])) {
+          const span = cell.colSpan || 1;
+          if (colIndex >= column && colIndex < column + span) {
+            header = clean(cell.textContent, 40);
+            break;
+          }
+          column += span;
+        }
+      }
+      componentKind = target.matches('th') ? 'Table Header Cell' : 'Table Cell';
+      componentLabel = `row ${rowIndex}, col ${colIndex}${header ? ` (${header})` : ''}: ${clean(target.textContent)}`;
     } else if (target.matches('tr')) {
       componentKind = 'Table Row';
       componentLabel = `row ${Array.from(target.closest('table').querySelectorAll('tr')).indexOf(target) + 1}: ${clean(target.textContent)}`;
@@ -196,7 +307,7 @@ function feedbackUI() {
       lines.push(`## Comment ${index + 1}`);
       for (const [name, value] of [
         ['Panel', `${item.panelId} — ${item.panelTitle}`], ['Block', `${item.blockId} (${item.blockType})`],
-        ['Component Type', item.componentKind], ['Target / Node / Edge / Row / Coords', item.componentLabel],
+        ['Component Type', item.componentKind], ['Target / Node / Edge / Cell / Row / Coords', item.componentLabel],
         ['Excerpt', item.excerpt], ['Selector', item.cssPath], ['Requested Change / Comment', item.comment],
       ]) {
         lines.push(`**${name}**`, ...String(value).split(/\r?\n/).map(line => `> ${line}`), '');
@@ -292,18 +403,27 @@ if (!file || process.argv.length !== 3 || !/\.html?$/i.test(file)) {
   process.exitCode = 1;
 } else {
   try {
-    let html = await fs.readFile(file, 'utf8');
-    const start = html.indexOf(marker);
-    if (start !== -1) {
-      const end = html.indexOf(endMarker, start);
-      if (end === -1) throw new Error('Incomplete feedback UI marker; restore the report before injection.');
-      html = html.slice(0, start) + html.slice(end + endMarker.length);
+    const html = await fs.readFile(file, 'utf8');
+    let start = -1;
+    let end = -1;
+    const markerComments = [];
+    const closingBody = findClosingBodyIndex(html, markerComments);
+    for (const { comment, start: from, end: to } of markerComments) {
+      if (comment === marker) {
+        if (start !== -1) throw new Error('Multiple feedback UI markers; restore the report before injection.');
+        start = from;
+      } else if (comment === endMarker) {
+        if (start === -1 || end !== -1) throw new Error('Incomplete feedback UI marker; restore the report before injection.');
+        end = to;
+      }
     }
-    const closingBody = html.match(/<\/body\s*>/i);
-    if (!closingBody) throw new Error('Expected a complete HTML report with a closing body tag.');
+    if ((start === -1) !== (end === -1)) throw new Error('Incomplete feedback UI marker; restore the report before injection.');
+    if (closingBody === -1) throw new Error('Expected a complete HTML report with a closing body tag.');
     const injection = `${marker}<style data-arous-feedback-style>${css}</style><script data-arous-feedback-script>(${feedbackUI.toString()})();</script>${endMarker}`;
-    html = html.slice(0, closingBody.index) + injection + html.slice(closingBody.index);
-    await fs.writeFile(file, html, 'utf8');
+    const updated = start === -1
+      ? html.slice(0, closingBody) + injection + html.slice(closingBody)
+      : html.slice(0, start) + injection + html.slice(end);
+    await fs.writeFile(file, updated, 'utf8');
     console.log(`Feedback UI injected: ${file}`);
   } catch (error) {
     console.error(`Feedback UI injection failed: ${error.message}`);

@@ -46,7 +46,7 @@ Install the companion chart/diagram/Archify skills plus Node.js 20+; browser QA 
    node scripts/inject-feedback-ui.mjs /absolute/path/to/report.html
    ```
    Re-run after every Archify rebuild; injection replaces its own marked payload. Read [Feedback prompt format](references/feedback-prompt-format.md) when testing targets, storage, or prompt export. Only inject user-authorized local reports; the command rewrites that file in place. Comments remain browser-local and may contain sensitive report excerpts; review them before sharing the copied prompt.
-6. **Verify the delivered bytes.** Open the injected HTML in Playwright Chromium. Require zero console/page errors and `visible_cannot_fit=[]` using the composition guide's visibility check. Add comments on an SVG node, table row, and image; reload, confirm pins persist, then click **Copy** next to **Export** and inspect every location and comment in the clipboard. Check native Export, Style, Theme, and diagram modal controls still work. Inspect light and dark screenshots plus a narrow viewport for clipped labels, pins, and popovers. If clipboard/storage permissions are blocked, report the visible limitation rather than claiming persistence or copying succeeded.
+6. **Verify the delivered bytes.** Open the injected HTML in Playwright Chromium. Require zero console/page errors and `visible_cannot_fit=[]` using the composition guide's visibility check. Add comments on an SVG node, two distinct table cells, and an image; confirm cells have distinct selectors and column/header labels. Reload, confirm pins persist, then click **Copy** next to **Export** and inspect every location and comment in the clipboard. Check native Export, Style, Theme, and diagram modal controls still work. Inspect light and dark screenshots plus a narrow viewport for clipped labels, pins, and popovers. If clipboard/storage permissions are blocked, report the visible limitation rather than claiming persistence or copying succeeded.
 
 ### Artifact B: decision and customization board
 
@@ -73,11 +73,12 @@ For changes to either script, install Playwright and Chromium in the test enviro
 ```sh
 python3 -m pip install playwright
 python3 -m playwright install chromium
+python3 tests/test-feedback-ui.py
 python3 tests/test-feedback-ui.py /path/to/existing-report.html
 python3 tests/test-decision-board.py
 ```
 
-The feedback test defaults to the original reference report on its authoring machine; provide an equivalent Archify HTML with native SVG nodes/edges, tables, an image, steps, a callout, and a checklist elsewhere. It copies the fixture to a temporary directory and leaves the original untouched. Deliver both verified artifact paths and the report's conclusion; distinguish automated checks from actual screenshot inspection.
+The feedback test runs standalone with a built-in synthetic Archify-shaped fixture. Optionally pass an existing Archify HTML with native SVG nodes/edges, tables, an image, steps, a callout, and a checklist; the test copies it and leaves the source untouched. Both modes exercise permanent regressions for embedded body/marker literals and independent cell/header/row comments. Deliver both verified artifact paths and the report's conclusion; distinguish automated checks from actual screenshot inspection.
 
 ## Limitations
 
