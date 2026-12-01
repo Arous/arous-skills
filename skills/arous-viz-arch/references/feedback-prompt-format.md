@@ -4,6 +4,8 @@
 
 The injector adds one marked payload before the last genuine closing body tag and creates its controls at runtime. Its HTML-context scanner skips comments, raw-text/RCDATA blocks (including script escaped/double-escaped states), and quoted attributes. Only standalone marker comments outside those contexts identify an existing payload; literal body tags or markers inside report text remain untouched. Replacing that span preserves every original report byte outside it. Running twice is byte-idempotent without duplicate styles, scripts, or buttons.
 
+Input reports must be valid UTF-8. An optional UTF-8 BOM and every byte outside the marked payload are preserved. Invalid UTF-8, including legacy encodings with non-UTF-8 bytes, is rejected with an explicit encoding error before the file is modified.
+
 Targets are resolved in this priority order, so nested text does not hide a more precise component:
 
 | Target | Location detail |

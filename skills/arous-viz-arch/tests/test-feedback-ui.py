@@ -182,6 +182,46 @@ def context_and_cell_regressions(page, temp):
     print('PASS last genuine closing body selected; fake-only body tags rejected without modifying input')
 
 
+def script_and_encoding_regressions(page, temp):
+    for index, (opener, inside_script) in enumerate([
+        ('<!-->', True), ('<!--->', True), ('<!-->', False), ('<!--->', False),
+    ]):
+        prefix = '<!doctype html><html><body>'
+        script = 'window.nested = "<script>"; window.ran = true;'
+        source = prefix + ('<script>// ' + opener + '\n' + script if inside_script else opener + '<script>' + script)
+        source += '\n</script><p id="after">After script</p></body></html>'
+        fixture = Path(temp) / f'abrupt-comment-{index}.html'
+        fixture.write_text(source, encoding='utf-8')
+        inject_twice(fixture)
+        page.goto(fixture.as_uri())
+        assert page.evaluate('window.ran') is True
+        assert page.evaluate('window.nested') == '<script>'
+        expect(page.locator('#after')).to_have_text('After script')
+        expect(page.locator('[data-arous-copy-feedback]')).to_have_count(1)
+    print('PASS abrupt <!--> and <!---> in script/body: script executes, following paragraph survives, one Copy, byte-idempotent reinjection')
+
+    invalid = Path(temp) / 'windows-1252.html'
+    original = b'<!doctype html><html><head><meta charset="windows-1252"></head><body><p id="word">caf\xe9</p></body></html>'
+    invalid.write_bytes(original)
+    try:
+        inject(invalid)
+        raise AssertionError('Accepted invalid UTF-8')
+    except subprocess.CalledProcessError as error:
+        assert error.returncode == 1
+        assert 'Unsupported character encoding: report HTML must be valid UTF-8.' in error.stderr
+    assert invalid.read_bytes() == original
+
+    bom_report = Path(temp) / 'utf8-bom.html'
+    original = b'\xef\xbb\xbf' + '<!doctype html>\r\n<html><head><meta charset="utf-8"></head><body><p id="word">한글 café</p></body></html>\r\n'.encode('utf-8')
+    bom_report.write_bytes(original)
+    inject_twice(bom_report)
+    assert bom_report.read_bytes().startswith(b'\xef\xbb\xbf')
+    page.goto(bom_report.as_uri())
+    expect(page.locator('#word')).to_have_text('한글 café')
+    expect(page.locator('[data-arous-copy-feedback]')).to_have_count(1)
+    print('PASS strict UTF-8: Windows-1252 rejected with exit 1 and unchanged bytes; BOM, Korean/accented text, CRLF and all original bytes preserved')
+
+
 def inject(path):
     subprocess.run(['node', str(SKILL / 'scripts/inject-feedback-ui.mjs'), str(path)], check=True, capture_output=True, text=True, shell=False)
 
@@ -361,6 +401,7 @@ def main():
             assert 'Standalone paragraph target' in generic_prompt
             print('PASS non-Archify fixed Copy fallback, paragraph targeting, path isolation, and dark system colors')
             context_and_cell_regressions(page, temp)
+            script_and_encoding_regressions(page, temp)
             assert errors == [], errors
             print('PASS feedback UI: 0 console errors; 0 page errors')
             browser.close()

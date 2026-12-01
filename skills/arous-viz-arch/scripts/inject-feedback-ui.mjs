@@ -28,36 +28,56 @@ function tagAt(html, start) {
 
 function rawTextEnd(html, start, name) {
   let index = start;
+  if (name !== 'script') {
+    const closingPrefix = `</${name}`;
+    while ((index = html.indexOf('<', index)) !== -1) {
+      if (html.slice(index, index + closingPrefix.length).toLowerCase() === closingPrefix
+        && /[\t\n\f\r />]/.test(html[index + closingPrefix.length] || '')) return tagAt(html, index).end;
+      index++;
+    }
+    return html.length;
+  }
   let scriptState = 'data';
   while (index < html.length) {
-    const nextTag = html.indexOf('<', index);
-    const escapeEnd = name === 'script' && scriptState !== 'data' ? html.indexOf('-->', index) : -1;
-    if (escapeEnd !== -1 && (nextTag === -1 || escapeEnd < nextTag)) {
+    const char = html[index];
+    if (scriptState === 'data') {
+      if (html.startsWith('<!--', index)) {
+        scriptState = 'escaped-dash-dash';
+        index += 4;
+      } else if (char === '<' && /^<\/script(?=[\t\n\f\r />])/i.test(html.slice(index, index + 9))) {
+        return tagAt(html, index).end;
+      } else index++;
+      continue;
+    }
+    if (char === '-') {
+      if (scriptState === 'escaped') scriptState = 'escaped-dash';
+      else if (scriptState === 'escaped-dash') scriptState = 'escaped-dash-dash';
+      else if (scriptState === 'double-escaped') scriptState = 'double-escaped-dash';
+      else if (scriptState === 'double-escaped-dash') scriptState = 'double-escaped-dash-dash';
+      index++;
+      continue;
+    }
+    if (char === '>' && (scriptState === 'escaped-dash-dash' || scriptState === 'double-escaped-dash-dash')) {
       scriptState = 'data';
-      index = escapeEnd + 3;
+      index++;
       continue;
     }
-    if (nextTag === -1) return html.length;
-    if (name === 'script' && html.startsWith('<!--', nextTag)) {
-      if (scriptState === 'data') scriptState = 'escaped';
-      index = nextTag + 4;
-      continue;
-    }
-    const closingPrefix = `</${name}`;
-    if (html.slice(nextTag, nextTag + closingPrefix.length).toLowerCase() === closingPrefix
-      && /[\t\n\f\r />]/.test(html[nextTag + closingPrefix.length] || '')) {
-      if (name === 'script' && scriptState === 'double-escaped') {
+    const doubleEscaped = scriptState.startsWith('double-escaped');
+    if (char === '<') {
+      if (/^<\/script(?=[\t\n\f\r />])/i.test(html.slice(index, index + 9))) {
+        if (!doubleEscaped) return tagAt(html, index).end;
         scriptState = 'escaped';
-        index = nextTag + closingPrefix.length;
+        index += 8;
         continue;
       }
-      return tagAt(html, nextTag).end;
+      if (!doubleEscaped && /^<script(?=[\t\n\f\r />])/i.test(html.slice(index, index + 8))) {
+        scriptState = 'double-escaped';
+        index += 7;
+        continue;
+      }
     }
-    if (name === 'script' && scriptState === 'escaped'
-      && /^<script(?=[\t\n\f\r />])/i.test(html.slice(nextTag, nextTag + 8))) {
-      scriptState = 'double-escaped';
-      index = nextTag + 7;
-    } else index = nextTag + 1;
+    scriptState = doubleEscaped ? 'double-escaped' : 'escaped';
+    index++;
   }
   return html.length;
 }
@@ -68,6 +88,10 @@ function findClosingBodyIndex(html, markerComments) {
   let closingBodyIndex = -1;
   while ((index = html.indexOf('<', index)) !== -1) {
     if (html.startsWith('<!--', index)) {
+      if (html.startsWith('<!-->', index) || html.startsWith('<!--->', index)) {
+        index += html[index + 4] === '>' ? 5 : 6;
+        continue;
+      }
       const normalEnd = html.indexOf('-->', index + 4);
       const alternateEnd = html.indexOf('--!>', index + 4);
       const commentClose = normalEnd === -1 ? alternateEnd : alternateEnd === -1 ? normalEnd : Math.min(normalEnd, alternateEnd);
@@ -403,7 +427,13 @@ if (!file || process.argv.length !== 3 || !/\.html?$/i.test(file)) {
   process.exitCode = 1;
 } else {
   try {
-    const html = await fs.readFile(file, 'utf8');
+    const rawBytes = await fs.readFile(file);
+    let html;
+    try {
+      html = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(rawBytes);
+    } catch {
+      throw new Error('Unsupported character encoding: report HTML must be valid UTF-8.');
+    }
     let start = -1;
     let end = -1;
     const markerComments = [];
