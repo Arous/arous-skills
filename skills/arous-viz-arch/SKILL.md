@@ -5,7 +5,7 @@ compatibility: Requires Node.js 20+, ztd-charts-cli, the archify and diagram-des
 allowed-tools: Read Write Edit Bash(node:*) Bash(npx:*) Bash(python3:*)
 metadata:
   author: arous
-  version: "1.0.0"
+  version: "1.0.1"
   tags: architecture, reports, decisions
 ---
 
