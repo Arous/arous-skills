@@ -68,7 +68,7 @@ SVG 노드(`[data-node-id]`)와 같은 테이블 행(`<tr>`)의 서로 다른 `<
 ![Artifact A 우클릭 컴포넌트 코멘트 팝오버, 번호 핀(#1, #2), 툴바 Copy (2) 미리보기](./assets/preview-report-feedback.png)
 
 ### 4. Artifact B — 분리형 편집 가능 결정 카드 보드 (`< 512 KB`)
-기확정 카드(`D1`)는 대안 선택 + 커스텀 입력 시 **`변경됨`** 배지와 **`초기화`** 버튼이 활성화되고, 수정하지 않은 기확정 카드(`D2`)는 **`확정`** 상태로 접혀 유지되며, 미확정 카드(`OQ1`)는 추천 제안과 커스텀 입력창을 펼쳐 보여줍니다.
+첫 번째 기확정 카드(`Storage`)는 대안 선택 + 커스텀 입력 시 **`변경됨`** 배지와 **`초기화`** 버튼이 활성화되고, 수정하지 않은 두 번째 기확정 카드(`Policy`)는 **`확정`** 상태로 접혀 유지되며, 세 번째 미확정 카드(`Runtime`)는 추천 제안과 커스텀 입력창을 펼쳐 보여줍니다.
 
 ![Artifact B 별도 편집 가능 결정 카드 보드 (확정 재정의 변경됨, 확정 유지, 미확정 선택됨 상태) 미리보기](./assets/preview-decision-board.png)
 
@@ -100,7 +100,7 @@ node scripts/inject-feedback-ui.mjs /absolute/path/to/report.html
 
 - **`Shift + 우클릭`** 및 `.tools`, `button`, `input`, `textarea`, `select`, `[contenteditable="true"]` 내부는 브라우저 기본 컨텍스트 메뉴를 그대로 유지합니다.
 - 모든 코멘트는 고유 ID 기반 또는 구조 기반 `cssPath`를 키로 `localStorage` (`arous-viz-arch:feedback:<location.pathname>:<data-artifact>`)에 저장되므로 같은 행의 서로 다른 셀도 독립 핀과 코멘트로 관리됩니다.
-- 에디터 단축키: `Cmd/Ctrl + Enter` 저장, `Esc` 취소, `Delete` 삭제(번호 핀 `#1, #2, ...` 자동 재정렬).
+- 에디터 조작: `Cmd/Ctrl + Enter` 저장, `Esc` 취소, `Delete` 버튼으로 삭제(번호 핀 `#1, #2, ...` 자동 재정렬).
 
 ### 2) WHATWG HTML5 컨텍스트 스캐너 & 엄격한 UTF-8 바이트 보존
 보고서 본문에 코드 예시나 문자열 리터럴이 들어 있어도 깨지지 않도록 안전장치를 내장합니다.
