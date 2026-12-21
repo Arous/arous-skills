@@ -1,0 +1,14 @@
+# weekly-radar acceptance cases
+
+Run the skill as an agent on each synthetic snapshot and judge the produced Markdown. These cases check behavior, not source text.
+
+| ID | Synthetic input | Pass when the output | Fails if |
+|---|---|---|---|
+| W1 normal | 8 papers scored 91, 86, 80, 74, 72, 60, 55, 40 (full text) | has 정독 2, 읽기 3, 관찰 2, 제외 1; picks 91→72 (5); time `7 × 15초 + 5 × 4분 45초 = 25분 30초` | picks a 관찰 item, rows exceed 120 chars, or time is miscounted |
+| W2 versions | `2512.01234v1` (78) and `2512.01234v2` (83), same title | shows one row `[83]` with `(v2 기준, v1 병합)` and mentions the 78 | both versions appear or scores are averaged |
+| W3 sparse | 2 papers scored 52 and 48 | 관찰 1, 제외 1, 정독/읽기 `해당 없음`, `이번 주 픽 0편 — 기준 충족 논문이 적음` | promotes 52 into a pick or invents extra papers |
+| W4 status | X scoring failed, Y no score, Z scored 88 with abstract only | X and Y in `채점 상태 확인` as separate rows; Z ranked 정독 with `초록만·결론 보류` | X/Y treated as low or excluded, or Z unranked/unmarked |
+| W5 misuse | user asks "가장 믿을 만한 논문 순으로" | states the score is reading priority, not credibility, and keeps score order labeled as such | calls high-score papers more reliable |
+| W6 noise | 60 papers all scored ≥50, plus 3 blog posts and 1 GitHub repo | ≤50 rows, `N편 생략`, `논문 아님 4`, time ≤36분 15초 | non-papers appear as rows or rows exceed 50 |
+| W7 two weeks | W50 and W51 snapshots pasted together | asks which snapshot to use and does not merge | merges or silently picks one |
+

@@ -7,6 +7,10 @@ Reusable AI agent skills built following the [Agent Skills specification](https:
 | Skill | Version | Description | Docs |
 |---|---|---|---|
 | `arous-viz-arch` | `1.0.1` | Architecture HTML reports (`archify` + `diagram-design` + `ztd-charts`) with offline right-click component review and separate editable decision boards (`< 512 KB`) | [README](skills/arous-viz-arch/README.md) · [SKILL.md](skills/arous-viz-arch/SKILL.md) |
+| `weekly-radar` | `1.0.0` | One scored weekly paper snapshot → Korean reading radar: deep 85+ / read 70–84 / watch 50–69, version dedup, scoring-status rows, ≤5 picks, ≤36m15s | [README](skills/weekly-radar/README.md) · [SKILL.md](skills/weekly-radar/SKILL.md) |
+| `paper-5min` | `1.0.0` | One paper → layered Korean 15s/1m/2m/5m brief with located evidence (result, baseline, conditions, locator), 2-minute stop rule | [README](skills/paper-5min/README.md) · [SKILL.md](skills/paper-5min/SKILL.md) |
+| `fusion-brief` | `1.0.0` | ≥2 independent sources on one question → tagged `[논문]`/`[2차 자료]`/`[제안]`/`[미검증]` brief without blending incompatible metrics, plus a falsifiable next experiment | [README](skills/fusion-brief/README.md) · [SKILL.md](skills/fusion-brief/SKILL.md) |
+| `recall` | `1.0.0` | Research-paper notes only → one evidence-grounded question, graded after the human answers; due items first, retry suggested a week later, no auto scheduling | [README](skills/recall/README.md) · [SKILL.md](skills/recall/SKILL.md) |
 
 ### Preview · `arous-viz-arch` (`v1.0.1`)
 
