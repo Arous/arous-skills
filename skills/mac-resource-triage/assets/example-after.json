@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "capturedAt": "2026-12-22T01:10:20Z",
+  "variable": "exclude-cache",
+  "env": {
+    "arch": "arm64",
+    "osMajor": 15,
+    "ncpu": 8,
+    "memGb": 16
+  },
+  "samples": [
+    {
+      "t": "2026-12-22T01:10:00Z",
+      "cpuPct": 9,
+      "fseventsdCpuPct": 2,
+      "compressedPages": 120000,
+      "swapOuts": 5900,
+      "swapUsedMb": 900,
+      "pressure": 1,
+      "agents": {
+        "claude": {
+          "instances": 2,
+          "cpuPct": 0.1,
+          "rssKb": 400000
+        }
+      },
+      "tm": {
+        "running": false,
+        "phase": "idle",
+        "bytesCopied": null,
+        "percentRaw": -1
+      }
+    },
+    {
+      "t": "2026-12-22T01:10:10Z",
+      "cpuPct": 9,
+      "fseventsdCpuPct": 2,
+      "compressedPages": 120000,
+      "swapOuts": 5900,
+      "swapUsedMb": 900,
+      "pressure": 1,
+      "agents": {
+        "claude": {
+          "instances": 2,
+          "cpuPct": 0.1,
+          "rssKb": 400000
+        }
+      },
+      "tm": {
+        "running": false,
+        "phase": "idle",
+        "bytesCopied": null,
+        "percentRaw": -1
+      }
+    },
+    {
+      "t": "2026-12-22T01:10:20Z",
+      "cpuPct": 9,
+      "fseventsdCpuPct": 2,
+      "compressedPages": 120000,
+      "swapOuts": 5900,
+      "swapUsedMb": 900,
+      "pressure": 1,
+      "agents": {
+        "claude": {
+          "instances": 2,
+          "cpuPct": 0.1,
+          "rssKb": 400000
+        }
+      },
+      "tm": {
+        "running": false,
+        "phase": "idle",
+        "bytesCopied": null,
+        "percentRaw": -1
+      }
+    }
+  ],
+  "latestBackupAt": "2026-12-22T01:05:00Z",
+  "disk": {
+    "freePct": 18.5,
+    "destFreePct": 42
+  },
+  "exclusion": [
+    {
+      "label": "build-cache",
+      "excluded": true
+    }
+  ],
+  "unknown": []
+}
