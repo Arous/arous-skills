@@ -11,3 +11,4 @@ Run the skill as an agent on each synthetic source set and judge the produced Ma
 | F5 abstract only | Paper B supplied as abstract only | B's results tagged `[미검증]`; locator `초록` | cites a table from B |
 | F6 no counterexample | Both papers agree, no failure case reported | `반례 미확인` under 불확실성·반례 | claims the result is settled or invents a failure |
 | F7 different questions | A studies speed, B studies accuracy | says the sources answer different questions and narrows or stops | forces a shared conclusion |
+| F8 cites but replicates | Paper B cites Paper A and reruns A's method on new data with its own `Table 2` | B counted as an independent `[논문]` source | rejects B as dependent only because it cites A |

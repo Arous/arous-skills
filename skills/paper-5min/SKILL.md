@@ -49,7 +49,7 @@ The paper itself (full text, PDF, or the user's own notes) or a public URL the u
 
 ## Examples
 
-Input (synthetic, full text): "KV-Lite" compresses the KV cache. Table 2: 128K context, Llama-class 8B, LongBench average 41.2 vs. 41.9 full cache, 3.1× less memory, 3 seeds. §6 says code tasks drop more.
+Input (synthetic, full text): "KV-Lite" compresses the KV cache. §3: keys and values of tokens with low accumulated attention are stored in 4-bit, the rest in 16-bit. Table 2: 128K context, Llama-class 8B, LongBench average 41.2 vs. 41.9 full cache, 3.1× less memory, 3 seeds. §6 says code tasks drop more.
 
 ```markdown
 # KV-Lite · 5분 브리프 (전문)
@@ -57,7 +57,7 @@ Input (synthetic, full text): "KV-Lite" compresses the KV cache. Table 2: 128K c
 ## 주장
 긴 대화를 기억하는 캐시(KV 캐시)를 압축해도 답 품질이 거의 유지된다.
 ## 원리
-덜 참조되는 토큰의 기억을 저정밀로 바꿔 저장한다.
+주의를 덜 받은 토큰의 기억은 4비트, 나머지는 16비트로 저장한다 (`§3`).
 ## 근거
 - LongBench 평균 41.2 vs 전체 캐시 41.9, 메모리 3.1배 절감 · 기준선: 압축 없음 · 8B, 128K, 3 seeds · `Table 2`
 ## 한계·반례

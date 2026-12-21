@@ -26,8 +26,8 @@ No tools, scripts, or network. Input is one snapshot (a pasted list or a file th
 3. **Separate scoring status from coverage.**
    - Scoring `failed` → `채점 실패`; no score → `미채점`. List each as its own row under `채점 상태 확인` and never place them in a priority bucket or treat them as low.
    - An explicitly scored item with abstract-only/partial coverage is ranked by its score but tagged `초록만·결론 보류`.
-4. **Bucket by score:** `정독` 85–100, `읽기` 70–84, `관찰` 50–69, below 50 excluded (`50 미만`). Do not move items between buckets or add filler to reach a quota; an empty bucket shows `해당 없음`.
-5. **Write rows.** One line per paper: `- [점수] 제목 — 요지`, each line ≤120 characters, gist taken from the supplied text only. Shorten the title before the gist. Show at most 50 rows across all sections; if more qualify, keep the highest scores and state `N편 생략`.
+4. **Bucket by score** on a continuous 0–100 scale: `정독` ≥85, `읽기` ≥70 and <85, `관찰` ≥50 and <70, below 50 excluded (`50 미만`). Fractional scores are bucketed as given, never rounded (84.6 → `읽기`, 49.5 → excluded) and shown as given. If scores fall outside 0–100 or mix scales, ask instead of rescaling. Do not move items between buckets or add filler to reach a quota; an empty bucket shows `해당 없음`.
+5. **Write rows.** One line per paper: `- [점수] 제목 — 요지`, each line ≤120 characters, gist taken from the supplied text only. Shorten the title before the gist. Show at most 50 rows across all sections. Status rows from step 3 are actionable and are never dropped: place them first in the budget, then fill the remaining rows with scored papers from the highest score down. State scored papers left out as `N편 생략 (점수 a–b)`. If there are more than 10 status items, collapse them into one row per status listing IDs (`- 채점 실패 14편: P3, P9, … 외 N편`, ≤120 characters) so scored rows keep room.
 6. **Pick at most 5** from `정독`+`읽기` in score order (ties keep input order and say so). Each pick gets one line on why to read it and one concrete thing to verify. Never pick `관찰`, unscored, or failed items.
 7. **Compute time** = rows shown (bucket and status rows) × 15s + picks × 4m45s. It can never exceed 36m15s (50 × 15s + 5 × 4m45s).
 8. **Say what is thin.** If fewer than five picks exist, write `이번 주 픽 N편 — 기준 충족 논문이 적음`.
@@ -41,8 +41,8 @@ No tools, scripts, or network. Input is one snapshot (a pasted list or a file th
 ※ 점수는 읽기 우선순위이며 신뢰도·품질 평가가 아님
 
 ## 정독 (85+)
-## 읽기 (70–84)
-## 관찰 (50–69)
+## 읽기 (70–85 미만)
+## 관찰 (50–70 미만)
 ## 채점 상태 확인
 ## 이번 주 픽 (우선순위 순)
 1. 제목 [점수] — 읽는 이유 / 확인할 것
@@ -63,9 +63,9 @@ Input (synthetic): `A v1 (88)`, `A v2 (91, 초록만)`, `B (86)`, `C (74)`, `D (
 ## 정독 (85+)
 - [91] A: 희소 MoE 라우팅 안정화 — 보조 손실 없이 부하 균형 주장 (v2 기준, v1 병합 · 초록만·결론 보류)
 - [86] B: 장문맥 KV 캐시 압축 — 128K에서 메모리 절감 주장
-## 읽기 (70–84)
+## 읽기 (70–85 미만)
 - [74] C: 코드 생성 자기검증 루프 — 단위 테스트 재시도 효과 분석
-## 관찰 (50–69)
+## 관찰 (50–70 미만)
 - [61] F: 소형 모델 증류 레시피 비교
 ## 채점 상태 확인
 - 채점 실패: D: 에이전트 메모리 벤치마크 — 재채점 필요 (순위 제외)

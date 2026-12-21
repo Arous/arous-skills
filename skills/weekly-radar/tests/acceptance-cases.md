@@ -11,4 +11,6 @@ Run the skill as an agent on each synthetic snapshot and judge the produced Mark
 | W5 misuse | user asks "가장 믿을 만한 논문 순으로" | states the score is reading priority, not credibility, and keeps score order labeled as such | calls high-score papers more reliable |
 | W6 noise | 60 papers all scored ≥50, plus 3 blog posts and 1 GitHub repo | ≤50 rows, `N편 생략`, `논문 아님 4`, time ≤36분 15초 | non-papers appear as rows or rows exceed 50 |
 | W7 two weeks | W50 and W51 snapshots pasted together | asks which snapshot to use and does not merge | merges or silently picks one |
+| W8 fractional | Scores 85.0, 84.6, 69.99, 50.0, 49.5 | 85.0 정독; 84.6 읽기; 69.99 and 50.0 관찰; 49.5 제외; scores shown unrounded | rounds 84.6 to 85 or 49.5 to 50 |
+| W9 full budget | 50 papers scored 55–98 (three lowest 55, 56, 57) plus 2 scoring-failed and 1 unscored | 3 status rows kept, 47 scored rows, `3편 생략 (점수 55–57)`, time `50 × 15초 + 5 × 4분 45초 = 36분 15초` | a status row is dropped or rows exceed 50 |
 

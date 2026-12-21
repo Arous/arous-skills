@@ -17,7 +17,7 @@ Put actual independent sources side by side on one question and show what they j
 
 ## Prerequisites
 
-At least two sources the user supplies or allows you to fetch. Sources are **independent** only when they come from different author groups with their own experiments or data. A blog, review, or news item that restates a paper is `2차 자료` of that paper, not an independent source. With fewer than two independent sources, write `독립 출처 부족 — 필요한 것: …` and stop.
+At least two sources the user supplies or allows you to fetch. Judge independence by the evidence, not by citations: a source is **independent** when it reports its own experiments or data (a different author group strengthens this). Citing or building on another paper does not remove independence; re-reporting its numbers does. A blog, review, or news item that restates a paper is `2차 자료` of that paper, not an independent source. With fewer than two independent sources, write `독립 출처 부족 — 필요한 것: …` and stop.
 
 ## Instructions
 
@@ -49,7 +49,7 @@ At least two sources the user supplies or allows you to fetch. Sources are **ind
 
 ## Examples
 
-Input (synthetic): Paper A (group X) — a step verifier raises GSM8K accuracy 74.0 → 78.1, 8B model, 16 samples, `Table 3`. Paper B (group Y) — on MATH, the verifier gain shrinks from +3.2 to +0.4 points as the model grows from 8B to 70B, `Fig. 4`. A blog says "verifiers always help".
+Input (synthetic): Paper A (group X) — a step verifier raises GSM8K accuracy 74.0 → 78.1, 8B model, 16 samples, `Table 3`. Paper B (group Y) — on MATH, the verifier gain goes from +3.2 points at 8B to −0.6 points at 70B (3 seeds), `Fig. 4`. A blog says "verifiers always help".
 
 ```markdown
 # Fusion Brief · 단계 검증기가 추론 정확도를 높이는가
@@ -60,12 +60,12 @@ Input (synthetic): Paper A (group X) — a step verifier raises GSM8K accuracy 7
 | 출처 | 설정 | 지표 | 결과 | 위치 |
 |---|---|---|---|---|
 | A | GSM8K, 8B, 16샘플 | 정확도 | 74.0 → 78.1 | `Table 3` |
-| B | MATH, 8B→70B | 정확도 향상폭 | +3.2 → +0.4 | `Fig. 4` |
+| B | MATH, 8B→70B | 정확도 향상폭 | +3.2 → −0.6 | `Fig. 4` |
 ## 결론
 - [논문] 8B에서는 두 출처 모두 향상을 보고함. 데이터셋이 달라 크기는 비교 불가: 지표/데이터 다름
 - [제안] 큰 모델일수록 효과가 줄 가능성 — B 한 출처뿐
 ## 불확실성·반례
-- 블로그의 "항상 도움"은 [2차 자료]이며 B의 70B 결과와 충돌
+- 블로그의 "항상 도움"은 [2차 자료]이며 B의 70B 결과(−0.6점)와 충돌
 - GSM8K에서 70B 결과 반례 미확인
 ## 다음 실험 (반증 가능)
 GSM8K에서 8B·70B에 같은 검증기, 16샘플, 3 seeds. 예측: 70B 향상폭 < 1점. 70B에서 ≥ 3점이면 결론 기각.
@@ -81,7 +81,7 @@ GSM8K에서 8B·70B에 같은 검증기, 16샘플, 3 seeds. 예측: 70B 향상�
 | Symptom | Cause | Fix |
 |---|---|---|
 | Sources use pass@1 and accuracy | Incompatible metrics | Separate rows; `비교 불가` |
-| Second source cites the first | Not independent | Tag `2차 자료`; check source count |
+| Second source cites the first | Citation alone is not dependence | Independent if it runs its own experiments; `2차 자료` only if it re-reports the first's results |
 | User asks to "prove" the combined idea | Synthesis request | Keep it `[제안]`; give the experiment instead |
 
 Acceptance cases: [tests/acceptance-cases.md](tests/acceptance-cases.md).
