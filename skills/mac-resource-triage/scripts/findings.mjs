@@ -56,4 +56,3 @@ export function agents(s) {
   const lowN = Object.values(labels).reduce((n, x) => n + (x.lowActivity ? x.instances : 0), 0);
   return { status: 'observed', labels, lowActivityInstances: lowN, idleConfirmed: false };
 }
-

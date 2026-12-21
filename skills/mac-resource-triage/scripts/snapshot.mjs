@@ -57,4 +57,3 @@ export function validateSnapshot(s) {
   else s.unknown.forEach((u, i) => { if (shape(u, `unknown[${i}]`, ['field', 'reason'])) check(typeof u.field === 'string' && TOKEN.test(u.field) && ['denied', 'unavailable', 'parse'].includes(u.reason), `unknown[${i}] invalid`); });
   return errs;
 }
-
