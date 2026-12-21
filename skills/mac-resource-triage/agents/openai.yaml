@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mac Resource Triage"
+  short_description: "Read-only short-sample Mac and Time Machine triage"
+  default_prompt: "Use $mac-resource-triage to collect a read-only snapshot and report fseventsd, memory, CPU, agent, backup, and disk findings without changing anything."

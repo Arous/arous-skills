@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "capturedAt": "2026-12-22T01:00:20Z",
+  "env": {
+    "arch": "arm64",
+    "osMajor": 15,
+    "ncpu": 8,
+    "memGb": 16
+  },
+  "samples": [
+    {
+      "t": "2026-12-22T01:00:00Z",
+      "cpuPct": 20,
+      "fseventsdCpuPct": 40,
+      "compressedPages": 120000,
+      "swapOuts": 5000,
+      "swapUsedMb": 900,
+      "pressure": 2,
+      "agents": {
+        "claude": {
+          "instances": 2,
+          "cpuPct": 0.2,
+          "rssKb": 400000
+        },
+        "codex": {
+          "instances": 1,
+          "cpuPct": 3,
+          "rssKb": 150000
+        }
+      },
+      "tm": {
+        "running": true,
+        "phase": "copying",
+        "bytesCopied": 1000000,
+        "percentRaw": 0.4
+      }
+    },
+    {
+      "t": "2026-12-22T01:00:10Z",
+      "cpuPct": 20,
+      "fseventsdCpuPct": 40,
+      "compressedPages": 120000,
+      "swapOuts": 5400,
+      "swapUsedMb": 900,
+      "pressure": 2,
+      "agents": {
+        "claude": {
+          "instances": 2,
+          "cpuPct": 0.2,
+          "rssKb": 400000
+        },
+        "codex": {
+          "instances": 1,
+          "cpuPct": 3,
+          "rssKb": 150000
+        }
+      },
+      "tm": {
+        "running": true,
+        "phase": "copying",
+        "bytesCopied": 1000000,
+        "percentRaw": 0.4
+      }
+    },
+    {
+      "t": "2026-12-22T01:00:20Z",
+      "cpuPct": 20,
+      "fseventsdCpuPct": 40,
+      "compressedPages": 120000,
+      "swapOuts": 5900,
+      "swapUsedMb": 900,
+      "pressure": 2,
+      "agents": {
+        "claude": {
+          "instances": 2,
+          "cpuPct": 0.2,
+          "rssKb": 400000
+        },
+        "codex": {
+          "instances": 1,
+          "cpuPct": 3,
+          "rssKb": 150000
+        }
+      },
+      "tm": {
+        "running": true,
+        "phase": "copying",
+        "bytesCopied": 1000000,
+        "percentRaw": 0.4
+      }
+    }
+  ],
+  "latestBackupAt": "2026-12-21T22:00:00Z",
+  "disk": {
+    "freePct": 18.5,
+    "destFreePct": 42
+  },
+  "exclusion": [
+    {
+      "label": "build-cache",
+      "excluded": false
+    }
+  ],
+  "unknown": []
+}

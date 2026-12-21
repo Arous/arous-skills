@@ -15,6 +15,7 @@ Reusable AI agent skills built following the [Agent Skills specification](https:
 | `triage-shadow` | `1.0.0` | Shadow evaluation of a closed-label routing classifier with deterministic holdout, abstention, net benefit, and protected review-gate guardrails | [README](skills/triage-shadow/README.md) · [SKILL.md](skills/triage-shadow/SKILL.md) |
 | `workflow-brief` | `1.0.0` | 60-second multi-item status brief: done/total, declared relations only, next action, stale/duplicate/partial/reopened exceptions | [README](skills/workflow-brief/README.md) · [SKILL.md](skills/workflow-brief/SKILL.md) |
 | `workflow-metrics` | `1.0.0` | Interval time (union vs sum), wait split, rework, session-deduped tokens, and measured/estimated/unknown cost per item and group | [README](skills/workflow-metrics/README.md) · [SKILL.md](skills/workflow-metrics/SKILL.md) |
+| `mac-resource-triage` | `1.0.0` | Read-only short-sample macOS triage: fseventsd, swap/compression, CPU, low-activity agents counted once, Time Machine copy vs thinning vs completed (no ETA), disk/exclusion risk, one-variable before/after | [README](skills/mac-resource-triage/README.md) · [SKILL.md](skills/mac-resource-triage/SKILL.md) |
 
 ### Preview · `arous-viz-arch` (`v1.0.1`)
 
@@ -64,11 +65,11 @@ for s in weekly-radar paper-5min fusion-brief recall; do
 done
 ```
 
-The four workflow skills (`decision-recall`, `triage-shadow`, `workflow-brief`, `workflow-metrics`) need only Node.js 20+ and run offline on bundled synthetic examples:
+The four workflow skills (`decision-recall`, `triage-shadow`, `workflow-brief`, `workflow-metrics`) and `mac-resource-triage` (macOS only for live collection) need only Node.js 20+ and run offline on bundled synthetic examples:
 
 ```sh
-node --test skills/decision-recall/tests/*.test.mjs skills/triage-shadow/tests/*.test.mjs skills/workflow-brief/tests/*.test.mjs skills/workflow-metrics/tests/*.test.mjs
-for s in decision-recall triage-shadow workflow-brief workflow-metrics; do
+node --test skills/decision-recall/tests/*.test.mjs skills/triage-shadow/tests/*.test.mjs skills/workflow-brief/tests/*.test.mjs skills/workflow-metrics/tests/*.test.mjs skills/mac-resource-triage/tests/*.test.mjs
+for s in decision-recall triage-shadow workflow-brief workflow-metrics mac-resource-triage; do
   uvx --python 3.13 --from skillevaluator skillevaluator validate ./skills/$s --tiers 1
 done
 ```
