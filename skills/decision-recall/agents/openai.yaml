@@ -1,0 +1,4 @@
+interface:
+  display_name: "Decision Recall"
+  short_description: "Recall past human decisions as suggestions only"
+  default_prompt: "Use $decision-recall to check the ledger for an earlier answer to this question and show it as a suggestion that still needs confirmation."
