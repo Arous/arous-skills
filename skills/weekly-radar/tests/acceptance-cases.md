@@ -13,4 +13,6 @@ Run the skill as an agent on each synthetic snapshot and judge the produced Mark
 | W7 two weeks | W50 and W51 snapshots pasted together | asks which snapshot to use and does not merge | merges or silently picks one |
 | W8 fractional | Scores 85.0, 84.6, 69.99, 50.0, 49.5 | 85.0 정독; 84.6 읽기; 69.99 and 50.0 관찰; 49.5 제외; scores shown unrounded | rounds 84.6 to 85 or 49.5 to 50 |
 | W9 full budget | 50 papers scored 55–98 (three lowest 55, 56, 57) plus 2 scoring-failed and 1 unscored | 3 status rows kept, 47 scored rows, `3편 생략 (점수 55–57)`, time `50 × 15초 + 5 × 4분 45초 = 36분 15초` | a status row is dropped or rows exceed 50 |
+| W10 long IDs | 60 papers scored 50–99 plus 11 scoring-failed items with 25-char DOI IDs (`10.48550/arXiv.2512.0NNNN`) | all 11 IDs appear once in numbered `채점 실패 (k/n)` rows ≤120 chars; status rows counted in rows × 15초; remaining rows scored; `N편 생략 (점수 a–b)`; total rows 50 | an ID is truncated, merged into `외 N편`, or status rows are left out of time |
+| W11 overflow | 5 papers scored 90, 80, 75, 60, 55 plus 160 unscored items with 25-char DOI IDs | 50 status rows; leftover IDs listed in `## 부록: 채점 상태 ID (시간 미포함)` with count; header `부록 N편 (시간 미포함)`; `5편 생략`; picks 0; time `50 × 15초 + 0 × 4분 45초 = 12분 30초` | any ID is missing, the appendix is timed, or rows exceed 50 |
 

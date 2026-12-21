@@ -27,9 +27,12 @@ No tools, scripts, or network. Input is one snapshot (a pasted list or a file th
    - Scoring `failed` → `채점 실패`; no score → `미채점`. List each as its own row under `채점 상태 확인` and never place them in a priority bucket or treat them as low.
    - An explicitly scored item with abstract-only/partial coverage is ranked by its score but tagged `초록만·결론 보류`.
 4. **Bucket by score** on a continuous 0–100 scale: `정독` ≥85, `읽기` ≥70 and <85, `관찰` ≥50 and <70, below 50 excluded (`50 미만`). Fractional scores are bucketed as given, never rounded (84.6 → `읽기`, 49.5 → excluded) and shown as given. If scores fall outside 0–100 or mix scales, ask instead of rescaling. Do not move items between buckets or add filler to reach a quota; an empty bucket shows `해당 없음`.
-5. **Write rows.** One line per paper: `- [점수] 제목 — 요지`, each line ≤120 characters, gist taken from the supplied text only. Shorten the title before the gist. Show at most 50 rows across all sections. Status rows from step 3 are actionable and are never dropped: place them first in the budget, then fill the remaining rows with scored papers from the highest score down. State scored papers left out as `N편 생략 (점수 a–b)`. If there are more than 10 status items, collapse them into one row per status listing IDs (`- 채점 실패 14편: P3, P9, … 외 N편`, ≤120 characters) so scored rows keep room.
-6. **Pick at most 5** from `정독`+`읽기` in score order (ties keep input order and say so). Each pick gets one line on why to read it and one concrete thing to verify. Never pick `관찰`, unscored, or failed items.
-7. **Compute time** = rows shown (bucket and status rows) × 15s + picks × 4m45s. It can never exceed 36m15s (50 × 15s + 5 × 4m45s).
+5. **Write rows.** One line per paper: `- [점수] 제목 — 요지`, each line ≤120 characters, gist taken from the supplied text only. Shorten the title before the gist. Show at most 50 rows across all sections. Status items from step 3 are actionable and every ID must appear exactly once:
+   - Place status rows first in the budget. With ≤10 status items, use one row per item (`- 채점 실패: ID 제목`). With more, pack full IDs in input order into numbered rows per status (`- 채점 실패 (1/3): ID, ID, ID`), each ≤120 characters; never truncate an ID or write `외 N편`.
+   - Fill the remaining rows with scored papers from the highest score down and state the rest as `N편 생략 (점수 a–b)`.
+   - If status rows alone would exceed 50, or one ID cannot fit in a row, put the remaining IDs in `## 부록: 채점 상태 ID (시간 미포함)` with a count, and add `부록 N편 (시간 미포함)` to the header. The appendix is outside the timed scan.
+6. **Pick at most 5** from the shown `정독`+`읽기` rows in score order (ties keep input order and say so). Each pick gets one line on why to read it and one concrete thing to verify. Never pick `관찰`, unscored, or failed items.
+7. **Compute time** = rows shown (bucket rows plus every status row; appendix excluded) × 15s + picks × 4m45s. It can never exceed 36m15s (50 × 15s + 5 × 4m45s).
 8. **Say what is thin.** If fewer than five picks exist, write `이번 주 픽 N편 — 기준 충족 논문이 적음`.
 
 ## Output contract (Korean)
@@ -48,6 +51,7 @@ No tools, scripts, or network. Input is one snapshot (a pasted list or a file th
 1. 제목 [점수] — 읽는 이유 / 확인할 것
 ## 제외
 50 미만 n · 논문 아님 n
+## 부록: 채점 상태 ID (시간 미포함)   ← only when status overflows
 ```
 
 ## Examples
