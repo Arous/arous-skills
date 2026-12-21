@@ -11,6 +11,10 @@ Reusable AI agent skills built following the [Agent Skills specification](https:
 | `paper-5min` | `1.0.0` | One paper → layered Korean 15s/1m/2m/5m brief with located evidence (result, baseline, conditions, locator), 2-minute stop rule | [README](skills/paper-5min/README.md) · [SKILL.md](skills/paper-5min/SKILL.md) |
 | `fusion-brief` | `1.0.0` | ≥2 independent sources on one question → tagged `[논문]`/`[2차 자료]`/`[제안]`/`[미검증]` brief without blending incompatible metrics, plus a falsifiable next experiment | [README](skills/fusion-brief/README.md) · [SKILL.md](skills/fusion-brief/SKILL.md) |
 | `recall` | `1.0.0` | Research-paper notes only → one evidence-grounded question, graded after the human answers; due items first, retry suggested a week later, no auto scheduling | [README](skills/recall/README.md) · [SKILL.md](skills/recall/SKILL.md) |
+| `decision-recall` | `1.0.0` | Append-only ledger of explicit human decisions recalled as prefill suggestions with scope, supersession, expiry, and conflicts; never grants approval | [README](skills/decision-recall/README.md) · [SKILL.md](skills/decision-recall/SKILL.md) |
+| `triage-shadow` | `1.0.0` | Shadow evaluation of a closed-label routing classifier with deterministic holdout, abstention, net benefit, and protected review-gate guardrails | [README](skills/triage-shadow/README.md) · [SKILL.md](skills/triage-shadow/SKILL.md) |
+| `workflow-brief` | `1.0.0` | 60-second multi-item status brief: done/total, declared relations only, next action, stale/duplicate/partial/reopened exceptions | [README](skills/workflow-brief/README.md) · [SKILL.md](skills/workflow-brief/SKILL.md) |
+| `workflow-metrics` | `1.0.0` | Interval time (union vs sum), wait split, rework, session-deduped tokens, and measured/estimated/unknown cost per item and group | [README](skills/workflow-metrics/README.md) · [SKILL.md](skills/workflow-metrics/SKILL.md) |
 
 ### Preview · `arous-viz-arch` (`v1.0.1`)
 
@@ -57,6 +61,15 @@ uvx --python 3.13 --from skillevaluator skillevaluator harness-check ./skills/ar
 for s in weekly-radar paper-5min fusion-brief recall; do
   uvx --python 3.13 --from skillevaluator skillevaluator validate ./skills/$s --tiers 1
   uvx --python 3.13 --from skillevaluator skillevaluator harness-check ./skills/$s
+done
+```
+
+The four workflow skills (`decision-recall`, `triage-shadow`, `workflow-brief`, `workflow-metrics`) need only Node.js 20+ and run offline on bundled synthetic examples:
+
+```sh
+node --test skills/decision-recall/tests/*.test.mjs skills/triage-shadow/tests/*.test.mjs skills/workflow-brief/tests/*.test.mjs skills/workflow-metrics/tests/*.test.mjs
+for s in decision-recall triage-shadow workflow-brief workflow-metrics; do
+  uvx --python 3.13 --from skillevaluator skillevaluator validate ./skills/$s --tiers 1
 done
 ```
 
