@@ -1,0 +1,4 @@
+interface:
+  display_name: "Triage Shadow"
+  short_description: "Score a routing classifier in shadow mode safely"
+  default_prompt: "Use $triage-shadow to evaluate this shadow triage experiment against its holdout and report the verdict without skipping any review gate."
