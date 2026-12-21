@@ -1,0 +1,4 @@
+interface:
+  display_name: "Workflow Metrics"
+  short_description: "Time, wait, rework and cost with gaps kept visible"
+  default_prompt: "Use $workflow-metrics to measure where time and cost went in this workflow, keeping unknown values visible instead of zero."

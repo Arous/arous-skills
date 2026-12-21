@@ -1,0 +1,4 @@
+interface:
+  display_name: "Workflow Brief"
+  short_description: "One short status across parallel work items"
+  default_prompt: "Use $workflow-brief to summarize these work items in one short brief with the next action, pending decisions and exceptions."

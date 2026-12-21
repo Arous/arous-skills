@@ -1,0 +1,25 @@
+{
+  "segments": [
+    { "id": "w1-queue", "item": "W-1", "group": "req-9", "stage": "queue", "kind": "queue", "start": "2026-03-02T09:00:00Z", "end": "2026-03-02T09:04:00Z" },
+    { "id": "w1-impl", "item": "W-1", "group": "req-9", "stage": "implement", "kind": "work", "start": "2026-03-02T09:04:00Z", "end": "2026-03-02T09:50:00Z", "sessionId": "sess-a" },
+    { "id": "w1-rev1", "item": "W-1", "group": "req-9", "stage": "review", "kind": "review", "round": 1, "start": "2026-03-02T09:52:00Z", "end": "2026-03-02T10:07:00Z", "sessionId": "sess-b" },
+    { "id": "w1-fix", "item": "W-1", "group": "req-9", "stage": "fix", "kind": "work", "rework": true, "start": "2026-03-02T10:08:00Z", "end": "2026-03-02T10:20:00Z", "sessionId": "sess-c" },
+    { "id": "w1-rev2", "item": "W-1", "group": "req-9", "stage": "review", "kind": "review", "round": 2, "start": "2026-03-02T10:21:00Z", "end": "2026-03-02T10:30:00Z", "sessionId": "sess-d" },
+    { "id": "w2-impl", "item": "W-2", "group": "req-9", "stage": "implement", "kind": "work", "start": "2026-03-02T09:10:00Z", "end": "2026-03-02T10:00:00Z", "sessionId": "sess-e" },
+    { "id": "w2-gate", "item": "W-2", "group": "req-9", "stage": "owner-decision", "kind": "gate", "start": "2026-03-02T09:40:00Z", "end": "2026-03-02T10:05:00Z" },
+    { "id": "w2-verify", "item": "W-2", "group": "req-9", "stage": "verify", "kind": "work", "start": "2026-03-02T10:05:00Z", "end": "2026-03-02T10:12:00Z", "sessionId": "sess-f" }
+  ],
+  "usage": [
+    { "rowId": "u1", "sessionId": "sess-a", "inputTokens": 120000, "outputTokens": 8000, "cacheReadTokens": 900000, "costBasis": "unknown" },
+    { "rowId": "u2", "sessionId": "sess-b", "inputTokens": 30000, "outputTokens": 2000, "costUsd": 0.42, "costBasis": "estimated" },
+    { "rowId": "u3", "sessionId": "sess-c", "inputTokens": 40000, "outputTokens": 3000, "costBasis": "unknown" },
+    { "rowId": "u4", "sessionId": "sess-d", "inputTokens": 9000, "outputTokens": 600, "costUsd": 0.11, "costBasis": "measured" },
+    { "rowId": "u5", "sessionId": "sess-e", "inputTokens": 80000, "outputTokens": 6000, "costBasis": "unknown" },
+    { "rowId": "u6", "sessionId": "sess-f", "inputTokens": 5000, "outputTokens": 400, "costUsd": 0.05, "costBasis": "measured" },
+    { "rowId": "u7", "sessionId": "sess-home", "inputTokens": 15000, "outputTokens": 900, "costBasis": "unknown" }
+  ],
+  "reviews": [
+    { "item": "W-1", "round": 1, "verdict": "fail", "thresholdVersion": "rubric-1", "findings": { "critical": 0, "high": 0, "medium": 3, "low": 5 } },
+    { "item": "W-1", "round": 2, "verdict": "pass", "thresholdVersion": "rubric-1", "findings": { "critical": 0, "high": 0, "medium": 0, "low": 4 } }
+  ]
+}

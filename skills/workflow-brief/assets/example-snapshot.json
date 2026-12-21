@@ -1,0 +1,41 @@
+{
+  "asOf": "2026-03-02T10:00:00Z",
+  "staleAfterMinutes": 120,
+  "items": [
+    {
+      "id": "T-101",
+      "title": "Fix login redirect",
+      "status": "done",
+      "group": "req-7",
+      "updatedAt": "2026-03-02T09:40:00Z",
+      "scope": { "allow": ["web/"] },
+      "links": ["https://tracker.example.test/T-101"]
+    },
+    {
+      "id": "T-102",
+      "title": "Rate-limit export API",
+      "status": "needs_decision",
+      "group": "req-7",
+      "updatedAt": "2026-03-02T09:55:00Z",
+      "scope": { "allow": ["api/export/"] },
+      "decision": "Choose 429 retry window",
+      "links": ["https://tracker.example.test/T-102"]
+    },
+    {
+      "id": "T-103",
+      "title": "Nightly dependency audit",
+      "status": "in_progress",
+      "group": "req-7",
+      "origin": "automation",
+      "updatedAt": "2026-03-02T09:50:00Z"
+    },
+    {
+      "id": "T-104",
+      "title": "Update onboarding copy",
+      "status": "in_progress",
+      "updatedAt": "2026-03-02T06:00:00Z",
+      "source": "https://forms.example.test/req/42",
+      "next": "copy review"
+    }
+  ]
+}

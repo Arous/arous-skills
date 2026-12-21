@@ -1,0 +1,246 @@
+{
+  "config": {
+    "labels": [
+      "small",
+      "medium",
+      "large"
+    ],
+    "ordinal": true,
+    "abstainBelow": 0.6,
+    "seed": "synthetic-exp-1",
+    "holdoutPercent": 20,
+    "minSample": 10,
+    "minAccuracy": 0.75,
+    "minLabelPrecision": 0.7,
+    "minLabelSample": 4,
+    "maxUnderRate": 0.15,
+    "economics": {
+      "savedMinPerHit": 12,
+      "reworkMinPerMiss": 25,
+      "costMinPerCall": 0.05
+    },
+    "protectedGates": [
+      "required-review",
+      "owner-approval",
+      "security-review"
+    ],
+    "routes": {
+      "small": {
+        "skipGates": [],
+        "mergeStages": [
+          "design",
+          "implement"
+        ]
+      },
+      "medium": {
+        "skipGates": [],
+        "mergeStages": []
+      },
+      "large": {
+        "skipGates": [],
+        "mergeStages": []
+      }
+    },
+    "stage": "shadow",
+    "impactTolerance": 0.05
+  },
+  "predictions": [
+    {
+      "id": "REQ-001",
+      "predicted": "small",
+      "confidence": 0.92
+    },
+    {
+      "id": "REQ-002",
+      "predicted": "medium",
+      "confidence": 0.81
+    },
+    {
+      "id": "REQ-003",
+      "predicted": "large",
+      "confidence": 0.88
+    },
+    {
+      "id": "REQ-004",
+      "predicted": "small",
+      "confidence": 0.71
+    },
+    {
+      "id": "REQ-005",
+      "predicted": "medium",
+      "confidence": 0.66
+    },
+    {
+      "id": "REQ-006",
+      "predicted": "small",
+      "confidence": 0.95
+    },
+    {
+      "id": "REQ-007",
+      "predicted": "large",
+      "confidence": 0.77
+    },
+    {
+      "id": "REQ-008",
+      "predicted": "medium",
+      "confidence": 0.52
+    },
+    {
+      "id": "REQ-009",
+      "predicted": "small",
+      "confidence": 0.9
+    },
+    {
+      "id": "REQ-010",
+      "predicted": "large",
+      "confidence": 0.83
+    },
+    {
+      "id": "REQ-011",
+      "predicted": "medium",
+      "confidence": 0.74
+    },
+    {
+      "id": "REQ-012",
+      "predicted": "small",
+      "confidence": 0.97
+    },
+    {
+      "id": "REQ-013",
+      "predicted": "medium",
+      "confidence": 0.86
+    },
+    {
+      "id": "REQ-014",
+      "predicted": "small",
+      "confidence": 0.91
+    },
+    {
+      "id": "REQ-015",
+      "predicted": "large",
+      "confidence": 0.79
+    },
+    {
+      "id": "REQ-016",
+      "predicted": "medium",
+      "confidence": 0.84
+    },
+    {
+      "id": "REQ-017",
+      "predicted": "small",
+      "confidence": 0.93
+    },
+    {
+      "id": "REQ-018",
+      "predicted": "xl",
+      "confidence": 0.99
+    },
+    {
+      "id": "REQ-019",
+      "predicted": "medium",
+      "confidence": 0.8
+    },
+    {
+      "id": "REQ-020",
+      "predicted": "small",
+      "confidence": 0.89
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "REQ-001",
+      "actual": "small",
+      "failed": false
+    },
+    {
+      "id": "REQ-002",
+      "actual": "medium",
+      "failed": false
+    },
+    {
+      "id": "REQ-003",
+      "actual": "large",
+      "failed": false
+    },
+    {
+      "id": "REQ-004",
+      "actual": "medium",
+      "failed": false
+    },
+    {
+      "id": "REQ-005",
+      "actual": "medium",
+      "failed": false
+    },
+    {
+      "id": "REQ-006",
+      "actual": "small",
+      "failed": false
+    },
+    {
+      "id": "REQ-007",
+      "actual": "medium",
+      "failed": false
+    },
+    {
+      "id": "REQ-008",
+      "actual": "medium",
+      "failed": false
+    },
+    {
+      "id": "REQ-009",
+      "actual": "small",
+      "failed": false
+    },
+    {
+      "id": "REQ-010",
+      "actual": "large",
+      "failed": false
+    },
+    {
+      "id": "REQ-011",
+      "actual": "large",
+      "failed": false
+    },
+    {
+      "id": "REQ-012",
+      "actual": "small",
+      "failed": false
+    },
+    {
+      "id": "REQ-013",
+      "actual": "medium",
+      "failed": false
+    },
+    {
+      "id": "REQ-014",
+      "actual": "small",
+      "failed": false
+    },
+    {
+      "id": "REQ-015",
+      "actual": "large",
+      "failed": false
+    },
+    {
+      "id": "REQ-016",
+      "actual": "medium",
+      "failed": false
+    },
+    {
+      "id": "REQ-017",
+      "actual": "small",
+      "failed": false
+    },
+    {
+      "id": "REQ-018",
+      "actual": "large",
+      "failed": false
+    },
+    {
+      "id": "REQ-020",
+      "actual": "small",
+      "failed": false
+    }
+  ]
+}
