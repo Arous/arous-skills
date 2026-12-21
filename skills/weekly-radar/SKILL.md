@@ -33,7 +33,7 @@ No tools, scripts, or network. Input is one snapshot (a pasted list or a file th
    - If status rows alone would exceed 50, or one ID cannot fit in a row, put the remaining IDs in `## 부록: 채점 상태 ID (시간 미포함)` with a count, and add `부록 N편 (시간 미포함)` to the header. The appendix is outside the timed scan.
 6. **Pick at most 5** from the shown `정독`+`읽기` rows in score order (ties keep input order and say so). Each pick gets one line on why to read it and one concrete thing to verify. Never pick `관찰`, unscored, or failed items.
 7. **Compute time** = rows shown (bucket rows plus every status row; appendix excluded) × 15s + picks × 4m45s. It can never exceed 36m15s (50 × 15s + 5 × 4m45s).
-8. **Say what is thin.** If fewer than five picks exist, write `이번 주 픽 N편 — 기준 충족 논문이 적음`.
+8. **Explain fewer than five picks.** Count E = eligible papers (scored ≥70) in the snapshot and S = eligible rows actually shown. If S < E, the cause is the display budget: write `이번 주 픽 N편 — 기준 충족 E편 중 E−S편이 50행 예산 밖 (생략·부록 참조)`. Only if S = E < 5 is the week thin: write `이번 주 픽 N편 — 기준 충족 논문 E편뿐`.
 
 ## Output contract (Korean)
 
@@ -78,7 +78,7 @@ Input (synthetic): `A v1 (88)`, `A v2 (91, 초록만)`, `B (86)`, `C (74)`, `D (
 1. A [91] — 라우팅 비용 절감 / 확인: 본문 공개 후 부하 균형 지표 정의
 2. B [86] — 장문맥 추론비 / 확인: 압축률별 정확도 하락 표
 3. C [74] — 재시도 횟수 효과 / 확인: 기준선이 동일 샘플 수인지
-이번 주 픽 3편 — 기준 충족 논문이 적음
+이번 주 픽 3편 — 기준 충족 논문 3편뿐
 ## 제외
 50 미만 1 (G) · 논문 아님 1 (H 블로그)
 ```
