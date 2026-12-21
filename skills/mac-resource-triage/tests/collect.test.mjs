@@ -85,6 +85,21 @@ test('failure: missing, damaged or unparseable ps becomes null plus unknown pars
   assert.deepEqual(validateSnapshot(await snapOf({ ps: 'not a process table' })), []);
 });
 
+test('--check labels of 25 to 32 characters stay valid when the read fails or cannot be parsed', async () => {
+  const long = 'a'.repeat(25);
+  const longest = 'b'.repeat(32);
+  const checks = [{ label: long, path: '/tmp/a' }, { label: longest, path: '/tmp/b' }];
+  const denied = Object.assign(new Error('x'), { code: 'EPERM' });
+  for (const over of [{ tm_excluded: denied }, { tm_excluded: 'unexpected text' }]) {
+    const s = await snapOf(over, { checks });
+    assert.deepEqual(validateSnapshot(s), []);
+    assert.deepEqual(s.exclusion.map((e) => [e.label.length, e.excluded]), [[25, null], [32, null]]);
+    assert.ok(s.unknown.every((u) => u.field.length <= 32));
+    assert.equal(s.unknown.filter((u) => u.field.startsWith('exclude_')).length, 2);
+  }
+  assert.doesNotMatch(JSON.stringify(await snapOf({ tm_excluded: denied }, { checks })), /\/tmp/);
+});
+
 test('safety: only the fixed list of read-only queries can run', async () => {
   const log = [];
   await snapOf({}, {}, log);

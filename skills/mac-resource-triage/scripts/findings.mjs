@@ -24,16 +24,20 @@ export function findings(s) {
   out.push(gate(cpu, 'cpu', (v) => item('cpu', mean(v) >= LIMITS.systemCpu ? 'elevated' : 'ok', { samples: v.length, meanCpuPct: mean(v) })));
   const last = s.samples[s.samples.length - 1];
   const swaps = known(col(s, 'swapOuts'));
-  const swapDelta = swaps.length >= 2 ? swaps[swaps.length - 1] - swaps[0] : null;
+  // Delta needs 2 valid counters and no decrease anywhere in the window: a mid-window drop is a reset.
+  const monotonic = swaps.every((v, i) => i === 0 || v >= swaps[i - 1]);
+  const swapDelta = swaps.length >= 2 && monotonic ? swaps[swaps.length - 1] - swaps[0] : null;
+  const warned = known(col(s, 'pressure')).some((p) => p >= 2);
   const memEv = { pressure: last.pressure, swapOutDelta: swapDelta, compressedPages: last.compressedPages, swapUsedMb: last.swapUsedMb };
-  let mem = 'unknown';
-  if (swapDelta !== null && swapDelta < 0) mem = 'unknown'; // counter reset or wrap: never read as zero
-  else if ((last.pressure ?? 0) >= 2 || (swapDelta ?? 0) > 0) mem = 'elevated';
-  else if (last.pressure === 1) mem = 'ok';
+  let mem = 'unknown'; // ok needs normal pressure and a usable swap delta of zero
+  if (warned || (swapDelta ?? 0) > 0) mem = 'elevated';
+  else if (last.pressure === 1 && swapDelta === 0) mem = 'ok';
   out.push(item('memory', mem, memEv));
   const d = s.disk;
-  const lowest = known([d.freePct, d.destFreePct]);
-  out.push(item('disk', lowest.length === 0 || d.freePct === null ? 'unknown' : Math.min(...lowest) < LIMITS.minFreePct ? 'elevated' : 'ok', { freePct: d.freePct, destFreePct: d.destFreePct }));
+  const pcts = [d.freePct, d.destFreePct];
+  // A known low side wins; otherwise any unknown side keeps the whole finding unknown.
+  const diskStatus = known(pcts).some((v) => v < LIMITS.minFreePct) ? 'elevated' : pcts.includes(null) ? 'unknown' : 'ok';
+  out.push(item('disk', diskStatus, { freePct: d.freePct, destFreePct: d.destFreePct }));
   if (s.exclusion.length) {
     const open = s.exclusion.filter((e) => e.excluded === false).map((e) => e.label);
     const unk = s.exclusion.filter((e) => e.excluded === null).length;
@@ -53,6 +57,7 @@ export function agents(s) {
     const low = rows.length < LIMITS.minSamples ? null : rows.every((r) => r.cpuPct < LIMITS.lowAgentCpu);
     labels[l] = { instances: Math.max(...rows.map((r) => r.instances)), lowActivity: low };
   }
+  const readable = per.filter((a) => a !== null).length;
   const lowN = Object.values(labels).reduce((n, x) => n + (x.lowActivity ? x.instances : 0), 0);
-  return { status: 'observed', labels, lowActivityInstances: lowN, idleConfirmed: false };
+  return { status: 'observed', labels, lowActivityInstances: readable < LIMITS.minSamples ? null : lowN, idleConfirmed: false };
 }

@@ -38,17 +38,18 @@ Supporting modules (`snapshot`, `findings`, `backup`, `queries`, `parse`) hold t
 
 1. Run `node scripts/collect.mjs --samples 3 > before.json` (about 20 seconds). Add `--check cache=/path` for a directory expected to be excluded from backup.
 2. Run `node scripts/triage.mjs before.json`. Report each finding with its status and evidence, and the backup outcome.
-3. To test one change, make exactly one change, then collect the after snapshot with `--variable <token>` into a second file and run `node scripts/triage.mjs before.json <second file>`. The report shows deltas for that one variable.
+3. To test one change, the owner makes exactly one change by hand; the agent never makes it. Then collect the after snapshot with `--variable <token>` into a second file and run `node scripts/triage.mjs before.json <second file>`. The report shows deltas for that one variable.
 4. Say that the result is a short sample, not a long-term finding.
 
 ## Statuses and rules
 
 - Status is `ok`, `elevated`, `insufficient` (fewer than 3 samples), or `unknown` (not readable, never treated as zero).
 - fseventsd is elevated when at least 60 percent of samples exceed 25 percent CPU. Thresholds are fixed short-sample heuristics.
-- Agents are classified by exact executable name only (`omp`, `claude`, `codex`, `gemini`, `opencode`). Each process counts once, helpers roll into their root, and instances are the per-sample maximum. Low activity (under 1 percent CPU in every sample, 3 or more samples) is never confirmed idle. Anything else is not counted: other tools, wrapper scripts, renamed binaries, or agents hosted inside a generic runtime such as `node` all go unseen, so counts are a lower bound.
+- Agents are classified by exact executable name only (`omp`, `claude`, `codex`, `gemini`, `opencode`). Each process counts once, helpers roll into their root, and instances are the per-sample maximum. Low activity (under 1 percent CPU in every sample) needs 3 or more samples where agents were readable; with fewer, the low-activity count and its before/after delta are null. It is never confirmed idle. Anything else is not counted: other tools, wrapper scripts, renamed binaries, or agents hosted inside a generic runtime such as `node` all go unseen, so counts are a lower bound.
 - A missing fseventsd row is `unknown`, not zero. A `ps` row that does not parse (for example `?` fields) makes the system CPU and agent counts unknown for that sample, and an entirely unparseable `ps` makes all three unknown; each is listed under unknown with reason `parse`.
 - Backup outcome: `copying`, `no-observed-progress` (copy bytes identical in every one of 3 or more samples; a candidate only, and any movement, even one that returns to the first value, keeps it `copying`), `thinning` (neither copy progress nor success), `finalizing`, `idle`, `completed`, `idle-no-new-backup`, `running-other`, `unknown`. `completed` needs two snapshots, a newer latest-backup time in the second, and no backup running. The raw percent is shown as read; no ETA or remaining time is ever computed.
-- Disk is elevated below 10 percent free. A `--check` path reported not excluded is elevated; paths are reported by label only.
+- Memory is `ok` only with normal pressure and at least 2 valid swap-out counters that never decrease; a decrease anywhere in the window (a reset) makes the swap delta null, so the status is `unknown`. A known warning or critical pressure, or swap-outs growing, is `elevated` first.
+- Disk is `elevated` when either the data volume or the backup destination is known to be below 10 percent free, even if the other side is unreadable; otherwise one unreadable side makes it `unknown`. A `--check` path reported not excluded is elevated; paths are reported by label only.
 - Comparison needs one token variable, an identical environment, and an after snapshot that starts later than the before snapshot ended; otherwise exit 2.
 
 ## Examples

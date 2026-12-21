@@ -62,9 +62,10 @@ export async function collect(opts = {}, source = realSource) {
   const dest = read('tm_dest', 'tm_dest');
   const mount = dest === null ? null : dest.match(/Mount Point\s*:\s*(\/.+)/)?.[1]?.trim() ?? null; // local use only, never stored
   const disk = { freePct: freeOf('df_data', '/System/Volumes/Data'), destFreePct: mount ? freeOf('df_dest', mount) : null };
-  const exclusion = checks.map(({ label, path }) => {
-    const out = read(`exclude_${label}`, 'tm_excluded', path);
-    return { label, excluded: out === null ? null : /\[Excluded\]/.test(out) ? true : /\[Included\]/.test(out) ? false : miss(`exclude_${label}`, 'parse') };
+  const exclusion = checks.map(({ label, path }, i) => {
+    const field = `exclude_${i + 1}`; // short index, so a 32-character label can never overflow the field token
+    const out = read(field, 'tm_excluded', path);
+    return { label, excluded: out === null ? null : /\[Excluded\]/.test(out) ? true : /\[Included\]/.test(out) ? false : miss(field, 'parse') };
   });
   const snap = { schema: 1, capturedAt: new Date().toISOString(), ...(variable ? { variable } : {}), env, samples: rows, latestBackupAt, disk, exclusion, unknown };
   const errs = validateSnapshot(snap);

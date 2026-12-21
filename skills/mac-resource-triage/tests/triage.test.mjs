@@ -92,6 +92,45 @@ test('missing fseventsd data is unknown, not ok, and omp is a recognised agent',
   assert.equal(r.agents.idleConfirmed, false);
 });
 
+test('memory: ok needs normal pressure and a usable swap delta; resets and known warnings are handled first', () => {
+  const mem = (so, pressure = 1) => analyze(snap(so.length, {}, (i) => ({ swapOuts: so[i], pressure: Array.isArray(pressure) ? pressure[i] : pressure }))).findings.find((f) => f.id === 'memory');
+  assert.equal(mem([10, 10, 10]).status, 'ok');
+  assert.equal(mem([10]).status, 'unknown'); // one counter is not a delta
+  assert.equal(mem([10, null, null]).status, 'unknown');
+  assert.equal(mem([null, 10, 10]).status, 'ok'); // two valid counters are enough
+  assert.equal(mem([10, 11, 11]).status, 'elevated');
+  const reset = mem([10, 50, 20]); // ends above where it began, but dropped mid-window
+  assert.equal(reset.evidence.swapOutDelta, null);
+  assert.equal(reset.status, 'unknown');
+  assert.equal(mem([10, 50, 20], 2).status, 'elevated'); // known warning pressure wins over an unusable delta
+  assert.equal(mem([null, null, null], 4).status, 'elevated');
+  assert.equal(mem([10, 10, 10], [2, 1, 1]).status, 'elevated');
+  assert.equal(mem([10, 10, 10], null).status, 'unknown');
+});
+
+test('disk: a known low side is elevated even if the other is unknown; otherwise any unknown side is unknown', () => {
+  const disk = (freePct, destFreePct) => status(analyze(snap(3, { disk: { freePct, destFreePct } })), 'disk');
+  assert.equal(disk(5, null), 'elevated');
+  assert.equal(disk(null, 5), 'elevated');
+  assert.equal(disk(50, null), 'unknown');
+  assert.equal(disk(null, 50), 'unknown');
+  assert.equal(disk(null, null), 'unknown');
+  assert.equal(disk(10, 10), 'ok');
+  assert.equal(disk(50, 9.9), 'elevated');
+});
+
+test('agents: fewer than 3 readable samples nulls the low-activity count and its comparison delta', () => {
+  const a = { claude: { instances: 2, cpuPct: 0.1, rssKb: 1 } };
+  const some = (n, readable) => snap(n, {}, (i) => ({ agents: i < readable ? a : null }));
+  assert.equal(analyze(some(3, 2)).agents.lowActivityInstances, null);
+  assert.equal(analyze(some(4, 2)).agents.lowActivityInstances, null);
+  assert.equal(analyze(some(4, 3)).agents.lowActivityInstances, 2);
+  const later = (n, readable) => ({ ...some(n, readable), variable: 'one-change', capturedAt: T(200), samples: some(n, readable).samples.map((x, i) => ({ ...x, t: T(100 + i * 10) })) });
+  assert.equal(analyze(some(3, 3), later(3, 2)).comparison.delta.lowActivityAgentInstances, null);
+  assert.equal(analyze(some(3, 2), later(3, 3)).comparison.delta.lowActivityAgentInstances, null);
+  assert.equal(analyze(some(3, 3), later(3, 3)).comparison.delta.lowActivityAgentInstances, 0);
+});
+
 test('comparison: one variable, same environment, and after must start later than before ended', () => {
   const before = snap(3);
   const after = (o, so) => ({ ...snap(3, { variable: 'v1', capturedAt: T(70), ...o }), samples: Array.from({ length: 3 }, (_, i) => ({ ...smp(0), t: T(40 + i * 10) })) });
