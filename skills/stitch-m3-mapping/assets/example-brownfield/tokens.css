@@ -1,0 +1,10 @@
+/* m3-token-definitions */
+:root {
+  --brand-primary: #0f4c81;
+  --brand-on-primary: #ffffff;
+  --surface-card: #f8fafc;
+  --text-primary: #0f172a;
+  --border-subtle: #e2e8f0;
+  --radius-md: 8px;
+  --radius-sm: 4px;
+}

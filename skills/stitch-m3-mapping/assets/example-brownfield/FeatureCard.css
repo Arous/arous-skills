@@ -1,0 +1,16 @@
+/* Adapter mapping: Stitch -> M3 semantic role -> existing repo token */
+.feature-card {
+  background: var(--surface-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.feature-card__cta {
+  background: var(--brand-primary);
+  color: var(--brand-on-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 8px 16px;
+}
