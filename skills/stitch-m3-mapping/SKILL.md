@@ -5,7 +5,7 @@ compatibility: Requires Node.js 20+ for the bundled read-only audit script (Node
 allowed-tools: Read Grep Glob Bash(node:*)
 metadata:
   author: arous
-  version: "1.0.0"
+  version: "1.0.1"
   tags: design-system, material-design-3, stitch, mcp, frontend, greenfield, brownfield
 ---
 
@@ -118,6 +118,16 @@ node scripts/audit-m3-mapping.mjs audit assets/example-brownfield --mode brownfi
 
 - Static auditing cannot render a live browser, measure actual computed layout parity, or mathematically verify rendered WCAG contrast ratios across themes.
 - Stitch MCP authentication, project listing, and remote screen generation are handled by the host agent outside the bundled script.
+
+## Habits to drop
+
+| Default LLM habit | Skill rule |
+|---|---|
+| Skipping `detect` and emitting `--md-sys-*` directly in Tailwind/shadcn repos | Always run `audit-m3-mapping.mjs detect <project-dir>` first and preserve existing styles in `brownfield` mode |
+| Hardcoding hex colors or arbitrary pixel radii inside component CSS | Route visual values through `*.tokens.css` (greenfield) or existing project tokens (brownfield) |
+| Injecting M3 resets or variables into global `:root`, `html`, `body`, or `*` | Keep brownfield M3 tokens strictly inside `.m3-scope` / `[data-m3-scope]` when explicitly requested |
+| Inventing silent one-off overrides for non-M3 widgets | Log every non-standard component in the **Exceptions / Non-M3 Elements** table with fallback tokens |
+| Claiming visual parity from static script exit `0` alone | Pair `audit-m3-mapping.mjs` with rendered screenshot/browser QA for contrast and layout parity |
 - Complex data visualizations, rich-text editors, and custom canvas widgets have no canonical 1:1 M3 component and require documented exceptions.
 - Detection skips `node_modules`, `.git`, `dist`, `build`, `.next`, and `coverage`, and bounds traversal depth/file counts on very large monorepos.
 

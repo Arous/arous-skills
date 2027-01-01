@@ -5,7 +5,7 @@ compatibility: Requires Node.js 20+ for the bundled offline read-only audit scri
 allowed-tools: Read Grep Glob Bash(node:*)
 metadata:
   author: arous
-  version: "1.0.0"
+  version: "1.0.1"
   tags: design-prototype, ui-ux, device-frame, svg-annotations, orca-visual, audit
 ---
 
@@ -53,3 +53,13 @@ Exit code `0` means all static contracts passed:
 - Zero native `<select>` elements when `--strict-no-select` is enabled
 
 Pair this static check with a headless Playwright smoke test at `1440×900` and `375×812` confirming zero console/page/network errors, zero horizontal overflow, clean leader-line bounding boxes, and working interactive controls.
+
+## Habits to drop
+
+| Default LLM habit | Skill rule |
+|---|---|
+| Placing DB table names, spec notes, or harness buttons inside `.pa-device` | Render only shippable target UI inside `.pa-device` / `[data-device-frame]`; keep metadata outside |
+| Using `100vh` for full-screen prototype containers | Use explicit pixel heights or content flow so Orca `::orca-visual` embeds never clip or loop |
+| Loading CDN fonts, icon kits, or external images | Keep the prototype self-contained (`< 512 KB`, inline SVG/data URIs only, zero external URLs) |
+| Applying `max-width`, side padding, or centering on `html`/`body` | Keep `html`/`body` flush; center only the device frame wrapper |
+| Leaving SVG leader lines visible for hidden tabs or collapsed anchors | Hide or recompute annotation cards and clamped leader lines when their anchor is inactive |
