@@ -1,12 +1,12 @@
 # `stitch-m3-mapping`
 
-> Version: `1.0.0` · SSOT: [`SKILL.md`](SKILL.md) · Repository: [`Arous/arous-skills`](../../README.md)
+> Version: `1.0.1` · SSOT: [`SKILL.md`](SKILL.md) · Repository: [`Arous/arous-skills`](../../README.md)
 
 **Google Stitch** 시안(`DESIGN.md` / Stitch MCP)을 **Material Design 3(`m3.material.io`)** 토큰·컴포넌트 규격에 **1:1로 매핑**해 구현하는 Agent Skill입니다. 프로젝트의 기존 스타일 유무에 따라 **Greenfield(순수 M3 1:1 매핑)**와 **Brownfield(기존 스타일 보존 어댑터)** 두 트랙으로 명확히 분기하며, 하드코딩 토큰·스타일 누수를 검사하는 오프라인 정적 감사 스크립트를 동봉합니다.
 
 | 항목 | 내용 |
 |---|---|
-| **스킬 버전** | `1.0.0` (`SKILL.md` `metadata.version` 기준) |
+| **스킬 버전** | `1.0.1` (`SKILL.md` `metadata.version` 기준) |
 | **지원 모드** | **Greenfield** (순수 M3 1:1) · **Brownfield** (기존 스타일 보존 어댑터 / `.m3-scope` 격리) |
 | **동봉 스크립트** | `scripts/audit-m3-mapping.mjs` (`detect`, `audit` — Node.js 20+ 내장 모듈 전용, 네트워크/쓰기/서브프로세스 없음) |
 | **입력 / 출력** | Stitch 화면 메타데이터·`DESIGN.md`·소스 디렉터리 → 매핑 결과 + 예외 목록 + 감사 JSON/텍스트 |
@@ -271,4 +271,5 @@ uvx --python 3.13 --from skillevaluator skillevaluator harness-check .
 
 | 버전 | 날짜 | 변경 내용 |
 |---|---|---|
+| `1.0.1` | 2027-01-02 | `SKILL.md`에 Greenfield/Brownfield 부정적 전이 차단표(`## Habits to drop`) 추가 |
 | `1.0.0` | 2026-12-25 | 최초 공개: Greenfield(순수 M3 1:1) / Brownfield(기존 스타일 보존 어댑터·`.m3-scope` 격리) 이원화 지침, `m3-mapping-matrix.md`·`greenfield-vs-brownfield.md` 레퍼런스, 모듈형 무의존성 `scripts/{audit-m3-mapping,detect,audit,rules}.mjs`, 합성 픽스처 2종, `node:test` 12건 및 행동 수용 사례 추가 (`SkillEvaluator` Tier 1 `12/12`, `Quality A 100.0/100`, Harness `7/7`) |

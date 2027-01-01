@@ -3,9 +3,38 @@ import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const skillsDir = path.join(repoRoot, 'skills');
+const defaultRepoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const semverPattern = /^\d+\.\d+\.\d+$/;
+
+function parseArgs(argv) {
+  let root = defaultRepoRoot;
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--root') {
+      const value = argv[i + 1];
+      if (!value || value.startsWith('-')) {
+        const err = new Error('Missing value for --root');
+        err.exitCode = 2;
+        throw err;
+      }
+      root = path.resolve(value);
+      i += 1;
+    } else if (arg.startsWith('--root=')) {
+      const value = arg.slice('--root='.length);
+      if (!value) {
+        const err = new Error('Missing value for --root');
+        err.exitCode = 2;
+        throw err;
+      }
+      root = path.resolve(value);
+    } else {
+      const err = new Error(`Unknown option: ${arg}`);
+      err.exitCode = 2;
+      throw err;
+    }
+  }
+  return { root };
+}
 
 function unquoteYamlScalar(raw) {
   const value = raw.trim();
@@ -74,6 +103,8 @@ function escapeRegExp(value) {
 }
 
 async function main() {
+  const { root: repoRoot } = parseArgs(process.argv.slice(2));
+  const skillsDir = path.join(repoRoot, 'skills');
   const entries = (await fs.readdir(skillsDir, { withFileTypes: true }))
     .filter((entry) => entry.isDirectory())
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -141,5 +172,5 @@ async function main() {
 
 main().catch((error) => {
   console.error(`Version check failed: ${error.message}`);
-  process.exitCode = 1;
+  process.exitCode = error.exitCode || 1;
 });

@@ -16,8 +16,9 @@ Reusable AI agent skills built following the [Agent Skills specification](https:
 | `workflow-brief` | `1.0.0` | 60-second multi-item status brief: done/total, declared relations only, next action, stale/duplicate/partial/reopened exceptions | [README](skills/workflow-brief/README.md) · [SKILL.md](skills/workflow-brief/SKILL.md) |
 | `workflow-metrics` | `1.0.0` | Interval time (union vs sum), wait split, rework, session-deduped tokens, and measured/estimated/unknown cost per item and group | [README](skills/workflow-metrics/README.md) · [SKILL.md](skills/workflow-metrics/SKILL.md) |
 | `mac-resource-triage` | `1.0.0` | Read-only short-sample macOS triage: fseventsd, swap/compression, CPU, low-activity agents counted once, Time Machine copy vs thinning vs completed (no ETA), disk/exclusion risk, one-variable before/after | [README](skills/mac-resource-triage/README.md) · [SKILL.md](skills/mac-resource-triage/SKILL.md) |
-| `stitch-m3-mapping` | `1.0.0` | Stitch MCP / `DESIGN.md` → `m3.material.io` 1:1 mapping with explicit Greenfield (pure M3) and Brownfield (existing-style adapter) modes plus offline token-leak audit | [README](skills/stitch-m3-mapping/README.md) · [SKILL.md](skills/stitch-m3-mapping/SKILL.md) |
-| `design-prototype-frame` | `1.0.0` | Interactive HTML UI prototypes with strict device-frame isolation, external SVG leader-line metadata, Orca `::orca-visual` compatibility, and offline static auditor (`< 512 KB`, zero external URLs / `100vh`) | [README](skills/design-prototype-frame/README.md) · [SKILL.md](skills/design-prototype-frame/SKILL.md) |
+| `stitch-m3-mapping` | `1.0.1` | Stitch MCP / `DESIGN.md` → `m3.material.io` 1:1 mapping with explicit Greenfield (pure M3) and Brownfield (existing-style adapter) modes plus offline token-leak audit | [README](skills/stitch-m3-mapping/README.md) · [SKILL.md](skills/stitch-m3-mapping/SKILL.md) |
+| `design-prototype-frame` | `1.0.1` | Interactive HTML UI prototypes with strict device-frame isolation, external SVG leader-line metadata, Orca `::orca-visual` compatibility, and offline static auditor (`< 512 KB`, zero external URLs / `100vh`) | [README](skills/design-prototype-frame/README.md) · [SKILL.md](skills/design-prototype-frame/SKILL.md) |
+| `wrong-yes-audit` | `1.0.0` | Read-only adversarial audit for false-pass ("wrong yes") bugs across 5 attack surfaces, paired with fault planting and offline soundness ledger validator | [README](skills/wrong-yes-audit/README.md) · [SKILL.md](skills/wrong-yes-audit/SKILL.md) |
 
 ### Preview · `arous-viz-arch` (`v1.0.1`)
 
@@ -51,29 +52,31 @@ arous-skills/
         └── tests/
 ```
 
+## Authoring Conventions
+
+- **`## Habits to drop` table**: pair common default LLM mistakes with the skill's exact rule so negative transfer is blocked before execution.
+- **`## Troubleshooting` table**: map concrete errors or symptoms to one-line fixes.
+- **Planted-fault negative tests**: every scripted skill or repo gate should include at least one negative test that injects a real violation and asserts a nonzero exit code.
+
 ## Checks
 
-With Node.js and Python Playwright Chromium installed:
+Use the dynamic gate script (discovers all skills and tests under `skills/` and `tests/` automatically):
+
+```sh
+node scripts/devloop.mjs --landing   # Fast gate; prints SKIPPED (landing): ... on the final line
+node scripts/devloop.mjs --full      # Full gate including Python Playwright UI tests and SkillEvaluator Tier 1
+```
+
+Manual equivalents with Node.js 20+ and Python Playwright Chromium installed:
 
 ```sh
 node scripts/check-skill-versions.mjs
+node --test tests/*.test.mjs
 /opt/homebrew/bin/python3 skills/arous-viz-arch/tests/test-feedback-ui.py
 /opt/homebrew/bin/python3 skills/arous-viz-arch/tests/test-decision-board.py
+node --test skills/decision-recall/tests/*.test.mjs skills/triage-shadow/tests/*.test.mjs skills/workflow-brief/tests/*.test.mjs skills/workflow-metrics/tests/*.test.mjs skills/mac-resource-triage/tests/*.test.mjs skills/stitch-m3-mapping/tests/*.test.mjs skills/design-prototype-frame/tests/*.test.mjs
 uvx --python 3.13 --from skillevaluator skillevaluator validate ./skills/arous-viz-arch --tiers 1
 uvx --python 3.13 --from skillevaluator skillevaluator harness-check ./skills/arous-viz-arch
-for s in weekly-radar paper-5min fusion-brief recall; do
-  uvx --python 3.13 --from skillevaluator skillevaluator validate ./skills/$s --tiers 1
-  uvx --python 3.13 --from skillevaluator skillevaluator harness-check ./skills/$s
-done
-```
-
-The four workflow skills (`decision-recall`, `triage-shadow`, `workflow-brief`, `workflow-metrics`) and `mac-resource-triage` (macOS only for live collection) need only Node.js 20+ and run offline on bundled synthetic examples:
-
-```sh
-node --test skills/decision-recall/tests/*.test.mjs skills/triage-shadow/tests/*.test.mjs skills/workflow-brief/tests/*.test.mjs skills/workflow-metrics/tests/*.test.mjs skills/mac-resource-triage/tests/*.test.mjs skills/stitch-m3-mapping/tests/*.test.mjs
-for s in decision-recall triage-shadow workflow-brief workflow-metrics mac-resource-triage stitch-m3-mapping; do
-  uvx --python 3.13 --from skillevaluator skillevaluator validate ./skills/$s --tiers 1
-done
 ```
 
 Use `python3` instead of the Homebrew path on other platforms. The feedback test includes a standalone synthetic fixture; optionally append `/path/to/archify-report.html` to also exercise a real report. Both browser tests use temporary files; neither modifies the source report.

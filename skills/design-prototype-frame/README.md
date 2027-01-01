@@ -1,6 +1,6 @@
 # design-prototype-frame
 
-Version: `1.0.0`
+Version: `1.0.1`
 
 Standardizes interactive HTML design prototypes with strict device-frame isolation: **real target UI inside the frame**, **metadata annotations outside with clamped SVG leader lines**, and **zero-dependency offline auditing** compatible with Orca inline visuals (`::orca-visual`).
 
@@ -29,4 +29,5 @@ node --test skills/design-prototype-frame/tests/*.test.mjs
 
 | Version | Date | Summary |
 |---|---|---|
+| `1.0.1` | `2027-01-02` | Added `## Habits to drop` negative-transfer table for device-frame isolation and Orca inline embed hygiene. |
 | `1.0.0` | `2026-12-27` | Initial release: 5-contract device-frame isolation spec, SVG leader-line harness reference, offline auditor CLI, and unit tests. |
