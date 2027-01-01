@@ -1,0 +1,26 @@
+{
+  "audit_target": "synthetic-verification-suite",
+  "audited_at": "2027-01-02",
+  "untested_surfaces": [
+    "concurrent multi-process file writes on NFS mounts"
+  ],
+  "findings": [
+    {
+      "id": "WY-001",
+      "surface": "boundary-race",
+      "severity": "high",
+      "status": "fixed",
+      "summary": "Nested node --test inherited NODE_TEST_CONTEXT and exited 0 on assertion failure",
+      "repro": "Run node --test parent.test.mjs where parent spawns node --test failing.test.mjs without stripping NODE_TEST_CONTEXT",
+      "regression_test": "tests/devloop.test.mjs::planted failing skill test exits 1"
+    },
+    {
+      "id": "WY-002",
+      "surface": "stale-cache",
+      "severity": "medium",
+      "status": "open",
+      "summary": "Cached lint result is reused after rule config rename without invalidating cache key",
+      "repro": "Warm cache, rename .lintrc.json to lint.config.json, re-run cached check and compare with --no-cache"
+    }
+  ]
+}

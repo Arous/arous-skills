@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import * as fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -207,10 +208,11 @@ async function main() {
 
     let evalFailed = null;
     for (const skill of skillEntries) {
+      const outDir = path.join(os.tmpdir(), 'arous-skills-skillevaluator', skill);
       const res = runStep(
         'skillevaluator-tier1',
         'uvx',
-        ['--python', '3.13', '--from', 'skillevaluator', 'skillevaluator', 'validate', `./skills/${skill}`, '--tiers', '1'],
+        ['--python', '3.13', '--from', 'skillevaluator', 'skillevaluator', 'validate', `./skills/${skill}`, '--tiers', '1', '-o', outDir],
         root,
         180000,
       );
