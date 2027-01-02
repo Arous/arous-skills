@@ -78,6 +78,31 @@ test('fails when device frame or external SVG leader layer is missing', () => {
   assert.ok(JSON.parse(res2.stdout).findings.some((f) => f.id === 'external-annotations'));
 });
 
+const exampleProto = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../assets/example-prototype.html');
+
+test('bundled example prototype passes strict audit', () => {
+  const res = spawnSync(process.execPath, [scriptPath, exampleProto, '--strict-no-select', '--json'], { encoding: 'utf8' });
+  assert.equal(res.status, 0, res.stderr || res.stdout);
+  const out = JSON.parse(res.stdout);
+  assert.equal(out.ok, true);
+  assert.equal(out.device_frames, 1);
+  assert.equal(out.errors, 0);
+});
+
+test('balanced nested div parsing catches leak inside nested element and ignores note outside', () => {
+  const nestedOk = `<!doctype html><html><head><style>html,body{margin:0;padding:0}</style></head><body>
+    <div class="pa-device"><div class="outer"><div class="inner">Clean UI</div></div></div>
+    <aside data-annotations>paper_references note stays outside</aside><svg></svg>
+  </body></html>`;
+  const okRes = runAudit(nestedOk, ['--forbid-in-device', 'paper_references', '--json']);
+  assert.equal(okRes.status, 0, okRes.stdout + okRes.stderr);
+
+  const nestedLeak = nestedOk.replace('Clean UI', 'paper_references leak');
+  const failRes = runAudit(nestedLeak, ['--forbid-in-device', 'paper_references', '--json']);
+  assert.equal(failRes.status, 1, failRes.stdout + failRes.stderr);
+  assert.ok(JSON.parse(failRes.stdout).findings.some((f) => f.id === 'device-meta-leak'));
+});
+
 test('fails when prototype exceeds 512 KB limit', () => {
   const huge = VALID_HTML + '<!-- ' + 'x'.repeat(530000) + ' -->';
   const res = runAudit(huge, ['--json']);

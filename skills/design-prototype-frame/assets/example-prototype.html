@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Example Isolated Prototype</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, sans-serif;
+    }
+    .stage {
+      position: relative;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      padding: 24px;
+    }
+    .pa-device {
+      width: 375px;
+      height: 812px;
+      border: 1px solid #cbd5e1;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .app-header {
+      padding: 16px;
+      font-weight: 600;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .app-body {
+      padding: 16px;
+    }
+    .annotation-card {
+      max-width: 240px;
+      padding: 12px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .leaders {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <aside data-annotations>
+      <div class="annotation-card" data-target="hero">
+        Header stays isolated inside the mobile frame; spec metadata lives outside.
+      </div>
+    </aside>
+    <div class="pa-device">
+      <div class="app-header" id="hero">Inbox</div>
+      <div class="app-body">
+        <p>Sample shippable UI content.</p>
+      </div>
+    </div>
+    <svg class="leaders" width="660" height="860" aria-hidden="true">
+      <line x1="264" y1="56" x2="288" y2="56" stroke="#64748b" stroke-width="1.5" />
+    </svg>
+  </div>
+</body>
+</html>

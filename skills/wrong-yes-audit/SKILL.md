@@ -5,7 +5,7 @@ compatibility: Requires Node.js 20+ for the bundled offline read-only ledger val
 allowed-tools: Read Grep Glob Bash(node:*)
 metadata:
   author: arous
-  version: "1.0.0"
+  version: "1.0.1"
   tags: audit, verification, red-team, soundness, testing
 ---
 

@@ -114,10 +114,11 @@ function evaluateLedger(data, failOnOpen) {
   };
 
   for (const f of data.findings) {
-    if (seenIds.has(f.id)) {
-      semanticErrors.push(`Duplicate finding id '${f.id}'`);
+    const normalizedId = f.id.trim();
+    if (seenIds.has(normalizedId)) {
+      semanticErrors.push(`Duplicate finding id '${normalizedId}'`);
     } else {
-      seenIds.add(f.id);
+      seenIds.add(normalizedId);
     }
 
     if (f.status === 'fixed' && !isNonEmptyString(f.regression_test)) {

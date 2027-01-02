@@ -91,6 +91,23 @@ test('planted fault: duplicate finding id exits 1', async () => {
   });
 });
 
+test('planted fault: duplicate finding id after trimming exits 1', async () => {
+  const data = {
+    audit_target: 'svc',
+    audited_at: '2027-01-02',
+    untested_surfaces: [],
+    findings: [
+      { id: 'WY-1', surface: 'lookup-shadowing', severity: 'medium', status: 'open', repro: 'shadow module' },
+      { id: ' WY-1 ', surface: 'stale-cache', severity: 'medium', status: 'open', repro: 'whitespace duplicate id' },
+    ],
+  };
+  await withTempLedger(data, (file) => {
+    const res = runLedger([file]);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stderr, /Duplicate finding id 'WY-1'/);
+  });
+});
+
 test('invalid surface enum exits 2', async () => {
   const data = {
     audit_target: 'svc',

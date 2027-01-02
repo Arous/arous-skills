@@ -1,6 +1,6 @@
 # wrong-yes-audit
 
-Version: `1.0.0`
+Version: `1.0.1`
 
 Read-only adversarial audit workflow for catching **false passes ("wrong yes" bugs)** across verification gates, tests, caches, and contracts — paired with an offline zero-dependency soundness ledger validator (`scripts/ledger.mjs`).
 
@@ -30,4 +30,5 @@ node --test skills/wrong-yes-audit/tests/*.test.mjs
 
 | Version | Date | Summary |
 |---|---|---|
+| `1.0.1` | `2027-01-02` | Normalized finding IDs with `.trim()` before duplicate checks in `scripts/ledger.mjs` and added trimmed-duplicate regression test. |
 | `1.0.0` | `2027-01-02` | Initial release: 5-surface wrong-yes audit protocol, `Habits to drop` table, offline `scripts/ledger.mjs` validator, synthetic example, and `node:test` suite. |
