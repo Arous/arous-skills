@@ -49,29 +49,39 @@ function stripHtmlCommentsAndScripts(html) {
 function findDeviceFrameRanges(markup) {
   const openRe = /<([a-z][a-z0-9-]*)\b[^>]*\b(?:data-device-frame(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?|class\s*=\s*(?:"[^"]*\bpa-device\b[^"]*"|'[^']*\bpa-device\b[^']*'))[^>]*>/gi;
   const tagRe = /<\/?([a-z][a-z0-9-]*)\b[^>]*\/?>/gi;
+  const openMatches = [...markup.matchAll(openRe)];
+  const tagMatches = [...markup.matchAll(tagRe)];
   const ranges = [];
-  let m;
-  while ((m = openRe.exec(markup)) !== null) {
-    const tag = m[1].toLowerCase();
+  let skipUntil = 0;
+
+  for (const m of openMatches) {
     const start = m.index;
+    if (start < skipUntil) continue;
+    const tag = m[1].toLowerCase();
+    const openEnd = start + m[0].length;
     let depth = 1;
-    tagRe.lastIndex = openRe.lastIndex;
-    let tm;
-    while ((tm = tagRe.exec(markup)) !== null) {
+    let closed = false;
+
+    for (const tm of tagMatches) {
+      if (tm.index < openEnd) continue;
       const full = tm[0];
       const name = tm[1].toLowerCase();
       if (name !== tag) continue;
       if (full.endsWith('/>')) continue;
-      if (full.startsWith('</')) depth--;
-      else depth++;
+      if (full.startsWith('</')) depth -= 1;
+      else depth += 1;
       if (depth === 0) {
-        ranges.push({ start, end: tm.index + full.length, content: markup.slice(openRe.lastIndex, tm.index) });
-        openRe.lastIndex = tm.index + full.length;
+        const end = tm.index + full.length;
+        ranges.push({ start, end, content: markup.slice(openEnd, tm.index) });
+        skipUntil = end;
+        closed = true;
         break;
       }
     }
-    if (depth > 0) {
-      ranges.push({ start, end: markup.length, content: markup.slice(openRe.lastIndex) });
+
+    if (!closed) {
+      ranges.push({ start, end: markup.length, content: markup.slice(openEnd) });
+      skipUntil = markup.length;
     }
   }
   return ranges;
@@ -95,8 +105,8 @@ function auditHtml(html, bytes, opts) {
     { re: /\b(?:src|href|data|poster)\s*=\s*["']\s*https?:\/\/[^"']+/gi, label: 'HTML resource attribute' },
     { re: /@import\s+(?:url\(\s*)?["']?\s*https?:\/\//gi, label: 'CSS @import' },
     { re: /url\(\s*["']?\s*https?:\/\//gi, label: 'CSS url()' },
-    { re: /\bfetch\s*\(\s*["'`]\s*https?:\/\//gi, label: 'JS fetch()' },
-    { re: /new\s+WebSocket\s*\(\s*["'`]\s*wss?:\/\//gi, label: 'JS WebSocket()' },
+    { re: /\bfetch\s*\(\s*["'`]\s*https?:\/\//gi, label: 'JS fetch call' },
+    { re: /new\s+WebSocket\s*\(\s*["'`]\s*wss?:\/\//gi, label: 'JS WebSocket call' },
   ];
   for (const { re, label } of extPatterns) {
     const target = label.startsWith('JS') ? html.replace(/<!--[\s\S]*?-->/g, '') : (label.startsWith('CSS') ? css : markup);
@@ -111,8 +121,7 @@ function auditHtml(html, bytes, opts) {
 
   // Flush html / body rules (no max-width or horizontal padding directly on html/body).
   const rootRuleRe = /(?:^|[},])\s*(html|body)(?:\s*,\s*(?:html|body))*\s*\{([^}]*)\}/gi;
-  let rm;
-  while ((rm = rootRuleRe.exec(css)) !== null) {
+  for (const rm of css.matchAll(rootRuleRe)) {
     const decl = rm[2];
     if (/\bmax-width\s*:/i.test(decl)) {
       push('flush-root', 'error', `Root rule (${rm[1]}) must not set max-width`);

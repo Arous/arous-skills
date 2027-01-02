@@ -207,19 +207,24 @@ async function main() {
     }
 
     let evalFailed = null;
-    for (const skill of skillEntries) {
-      const outDir = path.join(os.tmpdir(), 'arous-skills-skillevaluator', skill);
-      const res = runStep(
-        'skillevaluator-tier1',
-        'uvx',
-        ['--python', '3.13', '--from', 'skillevaluator', 'skillevaluator', 'validate', `./skills/${skill}`, '--tiers', '1', '-o', outDir],
-        root,
-        180000,
-      );
-      if (!res.ok) {
-        evalFailed = { ...res, detail: `${skill}: ${res.detail}` };
-        break;
+    const evalTmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'arous-skills-skillevaluator-'));
+    try {
+      for (const skill of skillEntries) {
+        const outDir = path.join(evalTmpRoot, skill);
+        const res = runStep(
+          'skillevaluator-tier1',
+          'uvx',
+          ['--python', '3.13', '--from', 'skillevaluator', 'skillevaluator', 'validate', `./skills/${skill}`, '--tiers', '1', '-o', outDir],
+          root,
+          180000,
+        );
+        if (!res.ok) {
+          evalFailed = { ...res, detail: `${skill}: ${res.detail}` };
+          break;
+        }
       }
+    } finally {
+      await fs.rm(evalTmpRoot, { recursive: true, force: true });
     }
     steps.push(
       evalFailed || {
